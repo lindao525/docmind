@@ -1,0 +1,176 @@
+{
+  "os_network_sandbox": false,
+  "lifecycle_scripts": "disabled",
+  "expected_nodes": [
+    {
+      "file": "frontend/src/lib/auth.test.ts",
+      "name_sha256": "6fe567441c692b5c312539a5c597ca6a4ba98a591b01aa68410f6d36438726f9"
+    },
+    {
+      "file": "frontend/src/lib/auth.test.ts",
+      "name_sha256": "24e9a388c2313e064cdbfbf2c081ce7a9a0382cc7ed625048d268554cfc1241a"
+    },
+    {
+      "file": "frontend/src/lib/auth.test.ts",
+      "name_sha256": "bda007bc5530d53d1badbf55d3bba1b751991177ad2fba458bf32e1bc1de573d"
+    },
+    {
+      "file": "frontend/src/lib/auth.test.ts",
+      "name_sha256": "4f702e25723cea9766d2d3f9f7d896fa954908a3420eb1e4c0f4629e4b4186ff"
+    },
+    {
+      "file": "frontend/src/lib/auth.test.ts",
+      "name_sha256": "68ff70e71e069bb85123f110ca06407bd553a4e8c5ee842af770962cc7f66a93"
+    },
+    {
+      "file": "frontend/src/lib/auth.test.ts",
+      "name_sha256": "d314285a14af7b8e0b43cb2790d23476b86dcef1d01f73ad58aa1c41a41591ce"
+    },
+    {
+      "file": "frontend/src/lib/api.test.ts",
+      "name_sha256": "ef02be6a96e6e6d1807b3d9fe5f8002aa5c199049513cdb9f75dd7cd1e9a39db"
+    },
+    {
+      "file": "frontend/src/lib/api.test.ts",
+      "name_sha256": "631c80f04ea77a3475236cba415be6d82d2f84046a7483a9edcdd285e0e88366"
+    },
+    {
+      "file": "frontend/src/lib/api.test.ts",
+      "name_sha256": "bf6807220a8df5ec6ab13d8b56564488ec9559ad29cfaa51a77b526458ee03c7"
+    },
+    {
+      "file": "frontend/src/lib/api.test.ts",
+      "name_sha256": "68faa1b471a22aa14c11dd78e54ec799d0427738a1173c9e89e721cd1e4c1411"
+    },
+    {
+      "file": "frontend/src/lib/api.test.ts",
+      "name_sha256": "d89069e2f2bc5392ed28694c423b0131f49d9745d5cf3f59263f9d2bb02e4521"
+    },
+    {
+      "file": "frontend/src/lib/api.test.ts",
+      "name_sha256": "a4c0a3d03e77e9cb5b1b09bc07d1b474ee774105c0574a97a0361be3ac336e85"
+    },
+    {
+      "file": "frontend/src/lib/api.test.ts",
+      "name_sha256": "f1aff2c63a025479cc935ab25d0343389b6ebc7fdf05ea64d67970d3bc136474"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "6d47434bce20c71c8542e4ca402408c580f9415c465f071385a1b8873a862f02"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "95b7cde65aa3a89817e3b728822e43000e978108cd1684d4823952d334ab2a5e"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "4af0abd11d2e5bfd2cfd7438458d0cfb234a032b7fb605ad92c2c9746bf274d2"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "8d074aaa93296e79cc813df2942365e17f09f495759a1c1e141ba0fc2b1b8d24"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "bad1c93567bd0797ba55eec24d16fea3f00848ab94fce83a5e25ceb6f7e39739"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "dafb23c777da129de29561eae48aab37ba3649bc622a43995b6043ec6d132e4a"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "14244929f9cc306f9c6ea3bc9a5f0bea281d19ef810a0c2cc7f240d1ad0ef9b2"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "66a7b110f8495c117caf558c225ed51ca885737ecce51bb1473cc5e340a54d9c"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "4d22d57ca04320230ba3f169abf1b78b1ce11ba886431cee8643319542c3cc44"
+    },
+    {
+      "file": "frontend/src/lib/sse.test.ts",
+      "name_sha256": "712da81681289cea58c36ee75633182aa152baf8a3c8ffb2012e7c2f53d79bf6"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "2e5bd2346aa99e7231140d67cb95ab01087690b142859bd9c4d4f5142972c003"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "440c7d73fc841d1f12a0d82286d28abb4a980508e41a37c431e872b12d1c4ec6"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "f538d4a37b34e7cc1f0fba1e9beac233ab5671ea1c5cc1b68125c1b4f02c8f14"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "b4ac5ea181b989f53d17ab699e22dd2c2736c8efbd118ec29ba486fa48758439"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "18ac2e290faf390f12625d0721bee444f5412e00f58fc745bc7896e93acbb46b"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "2b4fdabe004fc72e9a1836ecd585f40185662dc04340e2de1e5a5828f1976978"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "720c59034dd3f62864b3a29d79cac9ccbe7471fc53a06317a7dcd814ad297fcd"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "9d2b0a7dd23553324bab8e942a1c5f11e144f93d747f2ec380098f6159ad7440"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "811568e51a27c393d61c9defc1938fda903d39a08a150b6dec7984c147e6e3d1"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "a6487be84a65734840f19ed8775f470563e4655751dada36f190202df532bd1c"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "88aa5cde37d7e2f54251b1120338144ea1be692d26476fcc6e32e2fdc725a52b"
+    },
+    {
+      "file": "frontend/src/lib/runtime-config.test.ts",
+      "name_sha256": "0d730a79b4ca76024564ce6042da2a24aaa1e9a6c18608fdef90488aa0bbd34e"
+    }
+  ],
+  "registry": "https://registry.npmjs.org/",
+  "protocol_version": "docmind-ci-node-lane-v1",
+  "selectors": [
+    "frontend/src/lib/auth.test.ts",
+    "frontend/src/lib/api.test.ts",
+    "frontend/src/lib/sse.test.ts",
+    "frontend/src/lib/runtime-config.test.ts"
+  ],
+  "limits": {
+    "max_build_bytes": 20000000,
+    "typecheck_seconds": 120,
+    "install_seconds": 300,
+    "max_build_files": 128,
+    "build_seconds": 180,
+    "test_seconds": 90
+  },
+  "max_tests": 35,
+  "review_note": "第28课：已审阅auth 6项、api 7项、sse 10项、runtime-config 12项，共35个独特案例。runtime-config测试SHA由实现worker冻结并交叉核对，覆盖公开配置安全加载、竞态、失败清理与生产OIDC无配置拒绝启动。常规计划显式选择受影响的非空文件子集，每个选中文件运行全部approved案例；bootstrap可显式全选。修改测试必须更新审阅SHA和精确身份。固定锁定安装、两次类型检查及生产构建，不运行package scripts。",
+  "test_files_sha256": {
+    "frontend/src/lib/sse.test.ts": "84ab503e310ecda6a0fa23b354dfd7418afbbbec494e7db2a455b542e9ecf611",
+    "frontend/src/lib/api.test.ts": "e7660716790a505a369609df5c33b6dee0674721b32eb503f90495d21ecf7f57",
+    "frontend/src/lib/auth.test.ts": "f2440155fbff70937b69cfb9b9c754d6bb646f42ecc05e23ea9ba938a4971e1e",
+    "frontend/src/lib/runtime-config.test.ts": "9be2cd7452b1633580d0615b7e836832d22d6d46a1cba1c48c8ee1bf03a13adf"
+  },
+  "toolchain": {
+    "node": "24.16.0",
+    "npm": "11.13.0"
+  },
+  "selection_policy": "nonempty-reviewed-file-subset-all-cases-per-file",
+  "pending_selectors": []
+}

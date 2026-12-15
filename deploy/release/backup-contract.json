@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "format": "docmind-release-backup-v1",
+  "scope": "explicit docmind-release-lab-* owner only; fresh prepared restore target only",
+  "consistency": {
+    "freeze": "stop exact running owned container IDs except both PostgreSQL instances and S3 server; includes API, ingestion, dispatcher, maintenance, Keycloak and telemetry writers",
+    "checkpoint": "one backup epoch, PostgreSQL CHECKPOINT/WAL LSN/server version/Alembic revision, then custom logical pg_dump",
+    "offline": "after logical PostgreSQL/S3 exports stop remaining owned services and verify all owned containers stopped before other bind-file reads",
+    "resume": "start only originally running exact container IDs in Compose dependency order; honor healthy/started/completed conditions, wait for API real internal JSON ready, start frontend last; never recreate containers or start a previously stopped dependency",
+    "restore": "verify authenticated manifest and every file before target state writes; fresh PostgreSQL databases and empty S3 bucket, no DROP/CLEAN; canonical public/keycloak origins and issuer must equal source (stop source before reusing lab canonical ports). restore_pending remains true until all eight state classes plus application health have explicit passed, hash-bound evidence"
+  },
+  "state_classes": {
+    "postgres": "full application custom logical dump; includes metadata, versions, ingestion/lifecycle state, uncertain cost reservations and model-call ledger",
+    "identity": "full Keycloak PostgreSQL custom logical dump; same canonical issuer/subject/user credentials are preserved. Infrastructure-only PostgreSQL/S3/Redis credentials may be freshly provisioned where supported",
+    "originals": "S3 logical export of every application original key, bytes, SHA256, content headers, metadata and tags; excludes object-server IAM credentials. Current application bucket is unversioned (application versions use distinct keys); enabled/suspended S3 bucket versioning blocks backup pending a version-preserving adapter",
+    "vector": "offline Qdrant directory; restore requires identical storage-engine image version",
+    "keyword": "offline OpenSearch data directory; no fs repository is claimed; identical storage-engine image required",
+    "task_queue": "offline ingestion Redis persistence; database remains source of truth for reconciliation before consumers start",
+    "resource_control": "offline quota/control Redis persistence preserves control/quota state; PostgreSQL preserves uncertain reservations and document versions. Answer-cache intentionally uses appendonly=no/save=empty, directory may be empty and cached bodies need not be restored. Accept only authenticated safe cold miss, health and cross-scope isolation with zero provider calls; do not enable body AOF/RDB or expand app ACL. RESOURCE_KEY_SECRET and ANSWER_CACHE_SECRET fingerprints remain externally continuous for security",
+    "observability": "offline logs, runtime evidence, Tempo, Prometheus and Grafana state; OBSERVABILITY_PSEUDONYM_KEY remains externally continuous so historical/new actor references correlate. GRAFANA_ADMIN_PASSWORD remains external continuity and target private env/secret file are synchronized; no Grafana database user/password reset"
+  },
+  "security": {
+    "encryption": "AES-256-GCM, per-file HKDF-SHA256 subkey with independent random 256-bit salt, random 64-bit nonce prefix and 32-bit chunk counter, bounded 1 MiB chunks and authenticated final empty chunk; random 256-bit master key outside archive",
+    "manifest": "AES-GCM authentication binds canonical manifest, schema/source/config/image hashes, epoch, checkpoints, file paths/bytes/SHA256/times",
+    "limits": {"file_bytes": 17179869184, "total_bytes": 68719476736, "files": 100000, "manifest_bytes": 67108864},
+    "paths": "no symlink/junction/hardlink/special file, traversal, ADS, absolute member, duplicate casefold path or overwrite; no compressed archive extraction",
+    "secrets": "no environment, S3 server IAM files, infrastructure secret files, TLS private keys or master key in archive; credential-bearing subprocess output is suppressed. Keycloak database and OpenSearch security state necessarily include identity password hashes. Existing identity credentials need external vault or controlled target reset; fresh infrastructure credentials need service bootstrap reconciliation"
+  },
+  "external_continuity": {
+    "required": ["DOCMIND_RESOURCE_KEY_SECRET", "DOCMIND_ANSWER_CACHE_SECRET", "DOCMIND_KEYCLOAK_ADMIN_PASSWORD", "DOCMIND_OBSERVABILITY_PSEUDONYM_KEY", "DOCMIND_GRAFANA_ADMIN_PASSWORD", "DOCMIND_OPENSEARCH_PASSWORD"],
+    "storage": "only high-entropy key SHA256 fingerprints enter the authenticated manifest. --continuity-owner supplies raw values externally into private target env; Grafana private secret file and only the target OpenSearch service-user bcrypt hash are synchronized",
+    "opensearch": "preserve existing service password externally; source security-index hash remains valid. Replace only docmind_service hash in generated target internal_users.yml; no security-index overwrite, role/mapping/domain-identity change",
+    "ingest_tokens": "fresh target ingest/scrape tokens are reconciled by target-owned configuration; do not silently rotate the actor pseudonym key"
+  },
+  "ephemeral_answer_cache": {
+    "operator_decision": "data/lesson28/answer-cache-recovery-decision.json",
+    "decision_sha256": "02623ab70c3fb200cbb31d8570a80b52e894cce594baa1bc7153a8c3878cb1ab",
+    "policy": "preserve the existing intentionally ephemeral cache and validate safe cold start; do not add cached-body backups, persistence or Redis privileges",
+    "required_acceptance": ["cache miss after restore", "cache endpoint/authentication healthy", "forbidden/cross-scope access denied", "version and uncertain-fee authority preserved", "zero model/provider operations"],
+    "historical_evidence": "Keep the original failed exact-body verification and immutable archive; the operator decision changes cache acceptance semantics without reducing the eight state classes or changing archive bytes/authentication"
+  },
+  "target_reconciliation": {
+    "command": "python -m scripts.release_backup reconcile --owner <fresh-restored-target-owner>",
+    "gate": "requires restore_pending, matching epoch/canonical origins and no running application writers; creates bound intent/step receipts, resumes only incomplete steps",
+    "s3": "target-only new root/app credentials create the fixed bucket-scoped IAM policy/user; synthetic IAM probes clean only their random keys/bucket",
+    "postgres": "recreate only marked docmind_observer infrastructure role, view-only grants/default readonly; no domain identity/role/member DML and no migrations",
+    "opensearch": "authenticate existing security index with externally preserved service password and target TLS CA; no admin security-index overwrite or permission change",
+    "grafana": "external admin password/private secret file match preserved old database hash; no database password reset",
+    "result": "infrastructure_reconciled_pending_acceptance; application remains unstarted and restore_pending remains true"
+  },
+  "acceptance": [
+    "PostgreSQL schema revision and critical business row/version/fee invariants",
+    "Keycloak realm, roles, user subject mapping and login with explicit password rotation handling",
+    "Original object size and SHA256 plus authorized download",
+    "Qdrant collection dimensions/points and OpenSearch index mappings/document counts",
+    "Redis queue reconciliation, quota state and uncertain model-cost reservations before writer restart",
+    "Observability history and new trace/log continuity",
+    "OIDC authorization, retrieval citation, version selection and deletion consistency",
+    "Record RPO/RTO from epoch to accepted recovery; do not infer production RPO/RTO from a synthetic test"
+  ],
+  "rollback": "Application image/config rollback only when target release explicitly declares compatibility with current Alembic revision and config contract. Never run automatic database downgrade. Otherwise restore into a new owned run and validate before traffic switch.",
+  "pending_resources": ["production KMS or external key escrow", "separate offsite encrypted backup destination", "remote production acceptance and traffic switching"]
+}

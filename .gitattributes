@@ -1,0 +1,7 @@
+# Preserve the bytes bound by source manifests on Windows and Linux.
+# Python, JSON and YAML readers accept the existing line endings. Shell scripts
+# are authored with LF; CI checks their exact committed bytes as well.
+* -text
+
+*.pdf -text
+*.docx -text

@@ -1,0 +1,53 @@
+# Local loopback validation only; never a production deployment.
+name: "docmind-release-lab"
+services:
+  frontend:
+    environment:
+      DOCMIND_EDGE_MODE: "lab"
+      DOCMIND_EDGE_PORT: "8443"
+    ports: !override
+      - "127.0.0.1:${DOCMIND_LAB_PORT:-28000}:8443"
+  api:
+    environment:
+      DOCMIND_DEPLOYMENT_MODE: "lab"
+      DOCMIND_OIDC_ALLOW_LOOPBACK_HTTP: "true"
+      DOCMIND_OIDC_JWKS_URL: "http://keycloak:8080/realms/docmind/protocol/openid-connect/certs"
+      DOCMIND_GENERATION_ENABLED: "false"
+      DOCMIND_INGESTION_ENABLED: "false"
+      DOCMIND_RETRIEVAL_ENABLED: "false"
+      DOCMIND_QUERY_REWRITE_ENABLED: "false"
+      DOCMIND_RERANK_ENABLED: "false"
+  ingestion-worker:
+    environment:
+      DOCMIND_INGESTION_ENABLED: "false"
+      DOCMIND_GENERATION_ENABLED: "false"
+      DOCMIND_RETRIEVAL_ENABLED: "false"
+  ingestion-dispatcher:
+    environment:
+      # An idle dispatcher still performs the real outbox/lease control loop.
+      # The browser submission and worker model paths remain disabled below/above.
+      DOCMIND_INGESTION_ENABLED: "true"
+      DOCMIND_GENERATION_ENABLED: "false"
+      DOCMIND_RETRIEVAL_ENABLED: "false"
+  keycloak:
+    environment:
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_PORT: "8080"
+      KC_HTTPS_CERTIFICATE_FILE: null
+      KC_HTTPS_CERTIFICATE_KEY_FILE: null
+      KC_HTTPS_PORT: null
+  opensearch:
+    # The isolated lab initializer writes reviewed absolute free-space watermarks
+    # here. Compose merges by target, preserving every data/certificate/ACL bind.
+    volumes:
+      - type: bind
+        source: "${DOCMIND_DATA_ROOT:?Initialize the isolated release environment first}/opensearch/opensearch.yml"
+        target: /usr/share/opensearch/config/opensearch.yml
+        read_only: true
+        bind:
+          create_host_path: false
+networks:
+  default:
+    internal: true
+  edge:
+    internal: false

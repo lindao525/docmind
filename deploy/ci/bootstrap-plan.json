@@ -1,0 +1,29 @@
+{
+  "schema_version": "docmind-ci-bootstrap-v1",
+  "mode": "bootstrap",
+  "review_note": "Reviewed finite future bootstrap candidate: three Node CI contract files, browser access/client contracts, three explicitly reviewed mock-only release helper files, four existing representative business nodes, and the versioned four-file Node build/35-case task. This manifest attests selection review only and does not authorize or claim a remote execution. Existing lesson26 and actual Node35 evidence remain separately scoped; no full project regression or paid verification.",
+  "selectors": [
+    "tests/test_ci_node.py",
+    "tests/test_ci_node_plan.py",
+    "tests/test_ci_node_workflow.py",
+    "tests/test_browser_access.py",
+    "tests/test_configure_browser_client.py",
+    "tests/test_observability_ledger.py::test_actual_pg_projection_and_observer_privileges",
+    "tests/test_observability_ledger.py::test_existing_unowned_privileged_role_is_rejected_without_mutation",
+    "tests/test_document_storage.py::test_persist_full_text_sections_original_and_reconnect",
+    "tests/test_stream_answer_e2e.py::test_real_stack_exposes_unverified_draft_but_final_waits_for_both_checks[current-350]",
+    "tests/test_release_backup.py",
+    "tests/test_release_rollback.py",
+    "tests/test_release_lab_validation.py"
+  ],
+  "node": {
+    "protocol_version": "docmind-ci-node-lane-v1",
+    "selectors": [
+      "frontend/src/lib/auth.test.ts",
+      "frontend/src/lib/api.test.ts",
+      "frontend/src/lib/sse.test.ts",
+      "frontend/src/lib/runtime-config.test.ts"
+    ],
+    "review_note": "Explicitly reviewed fixed production build and 35 literal Node test identities across four files in node-task-contract.json, including the frozen 12-case runtime-config boundary. No inferred TypeScript dependency graph or npm test glob; lock, toolchain, frontend sources, reporter and build configuration are hash bound. Unknown changes require a new finite review."
+  }
+}

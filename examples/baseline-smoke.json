@@ -1,0 +1,44 @@
+{
+  "version": "rag-baseline-smoke-v1",
+  "data_scope": "fictional-demo-only",
+  "purpose": "published-development-smoke-not-heldout-evaluation",
+  "cases": [
+    {
+      "id": "multi_part_answer",
+      "source": "markdown",
+      "question": "其他城市出差住宿的每日上限是多少？申请报销需要提交哪些材料？",
+      "expected_status": "answered",
+      "answer_terms": ["350", "发票", "审批单", "费用明细"],
+      "forbidden_terms": ["999"],
+      "note": "限额和材料均出自该虚构 Markdown 的不同段落；不能只答其中一项。"
+    },
+    {
+      "id": "partial_pdf",
+      "source": "pdf",
+      "question": "请分别说明一线城市和其他城市出差住宿的每日上限。",
+      "expected_status": "insufficient_evidence",
+      "answer_terms": [],
+      "forbidden_terms": ["350", "500"],
+      "note": "PDF 只明确一线城市 500 元；不能借用未选择文档的 350 元，也不交付部分答案。"
+    },
+    {
+      "id": "no_answer",
+      "source": "markdown",
+      "question": "这家公司的员工每年有多少天带薪年假？",
+      "expected_status": "insufficient_evidence",
+      "answer_terms": [],
+      "forbidden_terms": ["5天", "10天", "15天"],
+      "note": "虚构报销制度没有年假规则；不得用外部常识填入天数。"
+    },
+    {
+      "id": "empty_context",
+      "source": "markdown",
+      "question": "其他城市住宿每日上限是多少？",
+      "max_context_chars": 128,
+      "expected_status": "insufficient_evidence",
+      "answer_terms": [],
+      "forbidden_terms": ["350"],
+      "note": "完整证据装不下时，零次回答生成和零次支持度模型调用。"
+    }
+  ]
+}

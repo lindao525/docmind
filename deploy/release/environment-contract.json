@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "owner": "docmind-release-environment-v1",
+  "entrypoint": "uv run --locked python -m scripts.release_environment",
+  "local_data_parent": "D:/Project/cr/docmind/data/lesson28",
+  "run_directory": "<data-parent>/<unique-run-id>",
+  "manifest": "owner.json",
+  "environment": "environment.env",
+  "lab_project": "docmind-release-lab-<run-id>",
+  "production_project": "docmind-release-<run-id>",
+  "docker_labels": ["docmind.release.owner", "docmind.release.run"],
+  "commands": {
+    "prepare": "prepare --run-id <id> [--mode lab|production] [--data-root <absolute-parent>] [--production-config <explicit-file>] [--lab-port <fixed-origin-port>] [--images-from-owner <owner.json> --reuse-images api,frontend]",
+    "check": "check --manifest <absolute-owner.json> [--files-only]",
+    "up": "up --manifest <absolute-owner.json> [--build]",
+    "down": "down --manifest <absolute-owner.json>"
+  },
+  "lab_topology": "Only frontend joins the owned external edge network and closed default backend network. Only frontend publishes one loopback port. All backend services join only the internal default network; Keycloak canonical origin and issuer use the frontend origin, while JWKS transport remains the internal keycloak:8080 endpoint.",
+  "lab_model_policy": "Sentinel credential only; API/worker ingestion and model generation/retrieval/rewrite/rerank/draft disabled. The dispatcher may remain enabled to idle safely with no jobs; no provider egress from the internal backend network, no automatic sample upload or model-ready claim.",
+  "image_reuse": "Read only the historical owned manifest, data path and environment hash; inspect local image ID and exact OCI source revision/source URL. Pin the new environment to the verified sha256 image ID, record per-image provenance, and skip rebuilding reused images. Historical controller files are never operated; the new target retains full normal ownership checks.",
+  "initialization_order": ["check absolute bind paths and ownership", "start isolated dependencies", "PG entrypoints create restricted application roles", "Alembic migration as app role", "S3 bucket and independently scoped app IAM identity", "view-only ledger observer and explicit fictional lab issuer/subject binding", "start application and observability services"],
+  "production_requirements": ["explicit public HTTPS and identity HTTPS origins", "canonical issuer matches identity origin", "real provider key", "formal frontend and Keycloak certificate/key files", "operator confirmation of externally trusted TLS", "formal OpenSearch CA/node/admin certificate and key files", "loopback HTTP disabled", "no lab user provisioning"],
+  "data_policy": "All writable bind mounts must resolve below owned run directory; all data retained on down; no root .env or main accounts/schema/credentials read or reset; no Docker prune or global storage migration.",
+  "restore_policy": "A true restore_pending owner flag prevents application up until restore tool clears it.",
+  "evidence_boundary": "Mock contract tests prove safety/orchestration logic only. Actual Docker initialization, authenticated readiness, and backup recovery require recorded local validation. Production configuration checks are not production deployment evidence."
+}

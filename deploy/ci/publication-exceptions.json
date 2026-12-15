@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "fictional_literals": [
+    {
+      "path": "frontend/src/lib/runtime-config.test.ts",
+      "literal_sha256": "d86c1cef2024b887fa8d717029deedf1d5ba20e8fede897a4737723c54beffb8",
+      "reason": "Reviewed fictional credential URL negative fixture: runtime public configuration must reject URL userinfo; the test never authenticates with this literal. Only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "frontend/src/lib/runtime-config.test.ts",
+      "literal_sha256": "a2f4837f84577561631105a3503e91a52aacb58cdac53c0f73cbd1a0897ac847",
+      "reason": "Reviewed fictional secret-field negative fixture: runtime public configuration must reject unexpected secret fields. Only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_deployment_health.py",
+      "literal_sha256": "2c01e4497287e0b62130dfb66f6d901a55f5c50f94d29b1042bc190e378f2829",
+      "reason": "Reviewed fictional credential URL deliberately raised by fail() to verify deployment health error sanitization; no provider request or authentication uses this literal. Only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_answer_cache_snapshot.py",
+      "literal_sha256": "eb72870508f7bd295a6fcd4e94e3a5e3608bbc0f603d6ebeda791a633545c058",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ci_environment.py",
+      "literal_sha256": "7a497aa1e2465ff19eaff096727a01780e6f230a0397d71277ba9d0ba03bfb2e",
+      "reason": "Reviewed synthetic credential/URL fixture in test_logs_redact_both_credentials_and_dsn_passwords; tests local redaction only and never authenticates with this literal."
+    },
+    {
+      "path": "tests/test_ci_environment.py",
+      "literal_sha256": "7ae932479772938ed52ddd266c78336721376dd1d71c89425ecf2e2bcbaf0c77",
+      "reason": "Reviewed synthetic credential/URL fixture in test_logs_redact_both_credentials_and_dsn_passwords; tests local redaction only and never authenticates with this literal."
+    },
+    {
+      "path": "tests/test_dashscope.py",
+      "literal_sha256": "846ad3437a57b1ab8db1678b801a0b87e942014c9a956f1b333293ae660a0b9c",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_fault_lab.py",
+      "literal_sha256": "1ebb3b870171b9b5b488dc01212f698acdeac732c13cf919c1ca68b733dcba79",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_http.py",
+      "literal_sha256": "692027b3567206c6074f71cc33637d6bd8ec1d7d0ec20c807888063464b63b9f",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_http.py",
+      "literal_sha256": "aa43cf1f8e26a81cd4734fb4bdfd0a4ac24a796bdb1de879e83f13fbf69d5e60",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_http.py",
+      "literal_sha256": "b4465d7e979e84673c8eb9c1eb8e6258de9cd30eaf1ef3a6e2ab0f8eba4851e6",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_http.py",
+      "literal_sha256": "c4f3f94884501cfb390e7312ee918af2cc75cf55d4845ec6f9b723cdfd240f72",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_http.py",
+      "literal_sha256": "cc2c218aac06feb6645584cbdfb2e387f135f934d579be4de10b9d01b4472029",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_repository.py",
+      "literal_sha256": "4a8f7ffc6b78b209b6361678bcc816fc335baa5c5d75d1526fde991be80283c3",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_transport.py",
+      "literal_sha256": "15cb639a05528ec28fa8235358bb75880001b548dd3110f30d2cebf942c57969",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_transport.py",
+      "literal_sha256": "1671c1f34db0ef1ae4f00e549dc0e40a6143e470baf1e1dd0eb682ad122338ca",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_transport.py",
+      "literal_sha256": "1ec4a4fd67aef51e89885491184232bb7f2b4d7820e5f691a61324602fd71741",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_transport.py",
+      "literal_sha256": "737512d1a96a348e958bcb60d17bf1c8c9f850a6ef24b48a5f37634aee9d52ea",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_transport.py",
+      "literal_sha256": "8c514f3d5a7197ca449986df3a4f576f527a8dff46b408c7cbbdbae6c385af32",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_ingestion_transport.py",
+      "literal_sha256": "bbbcf9b72b117e1fc49868fe9db4f1c85818ebdfefd43a7204d676e2b6f2d06c",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_keycloak_demo.py",
+      "literal_sha256": "2cad7a2ea0973d77967785350a9a696866c044c3d888871bbe06f965b39cdd5a",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_maintenance_settings.py",
+      "literal_sha256": "33fb60af71193cbcc32b68b262b20b08942b1798bd51cd4a4e880c5941b917b3",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_model_gate.py",
+      "literal_sha256": "869f74468b509ba2eed800fbc5cb8fa1f282c6a2f2a335bf8e6a313486b979f4",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_observability_background.py",
+      "literal_sha256": "0c9813ff8a31e280fe33b1ba74f0313b319c91ab27e0603752daa5139f7270eb",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_observability_config_runtime.py",
+      "literal_sha256": "508338964dae892421c3dd58ddee81ba9247063aa5d6c21b643356ff6d6b3bae",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_observability_config_runtime.py",
+      "literal_sha256": "aa3e1e6b4275167b24cb2e8a7d0f6442f70febf5a65912fb686394b2db1c70fb",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_observability_core.py",
+      "literal_sha256": "ed92b2bd85b1faa8fb89e707d87e10978980cde41443874bdd814b59a83f52d8",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_observability_gateway.py",
+      "literal_sha256": "80265afbbe01497309a4eddbe2d1c3b74420d9c3e338e17b9c5cb54a889d7e23",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_oidc_http.py",
+      "literal_sha256": "615273e6e2be2db87fa337a3671bb65b80cac00acaa6b147f6643efb8a042d7e",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_oidc_http.py",
+      "literal_sha256": "fd43dc0ac72f422aba2a5619eb1a1f9d9f71d8d5421925cb64d3367f94f14b2a",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_oidc_tokens.py",
+      "literal_sha256": "53686833a6acd27035eeb947f4fcb1123264db663b7e90f8092c8ac3ab048690",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "0d46005285a04608bdc9328903b2d7b9995ded70cea9571cad2167b9afce080a",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "0fa7781502ff1317391d79fcf0df6915187e3ec4038552f338d29b4362e47d3e",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "18508dba07b9347400524e3ec0a788bca9d11065899d81bcf6bdcbb2c898803a",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "33f7bd2a52f9302ae8e3b2e9d963abacba489fc1a94d76509ed1e2a95aa40dd4",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "39c9616aa7facb2d07faa499c7be2774a52b9e8831416309a287dd435cbaecb7",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "39ed0dcb377198daa646e5ef37faf2a2ef0325355535d8dfd7d15107e41657f2",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "539a7639c1453f64fbdebace954e15d9b02d0dbf991011329aea5e198905154e",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "8092ac5fe79d35ac79294584d000339f40133af4c1d46c2fd46a08ef2ff5360f",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "93ff89ba564aa990b9c6044fc9ebfe5aa36be28a65dc73273a76e083ff3c6397",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "9f7f73ccb36d976d3d233266f20e48297ed77fa946930140f5ec2c3272782dbe",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "b47e3770896ac889a3c62636ba10c7deddc8bed3ffb856751cd1dbdc344b5716",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "b4b7488ec7e4fc85569ed331fe85c868dde9c77ffa01d69f27ef718465fcfbd6",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_resource_settings.py",
+      "literal_sha256": "df520dd11a805cab0cfc9567f9e8a163409f4bd7013ba434770b252cea3d5d5b",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_security_probe_plan.py",
+      "literal_sha256": "0bdd7c8eb2adfbd6b1458367abe2cc45cb08d7a74e3b34732125dcbc10e150da",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_security_probe_plan.py",
+      "literal_sha256": "15610cbab6c4989e29335055d246dc1c7621fb3d3c7fe83f523b240d091f20ab",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_security_probe_plan.py",
+      "literal_sha256": "2befbbca51ef6f43ac5b11c3a75c8f8a8161d76a3dc870372b6c1f3ca27c434e",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_security_probe_plan.py",
+      "literal_sha256": "f9b354547f8ecebc3ad77ee0b1c1f49d6ce81d4ab05a627298308f03af776d28",
+      "reason": "Reviewed explicit fictional validation/redaction fixture; only this exact path and literal digest are exempt."
+    },
+    {
+      "path": "tests/test_project_ledger_export.py",
+      "literal_sha256": "72f1c6df2cf9b67b57f1973e261a1303e7b81968e30417fb3c1e44350d190957",
+      "reason": "Reviewed fictional ledger export DSN fixture. All database entry points in this test file inject FakeConnection or a rejecting connect function; these literals only verify local identity, environment precedence and output redaction. Only this exact path and literal digest are exempt; no authentication uses the literal."
+    },
+    {
+      "path": "tests/test_project_ledger_export.py",
+      "literal_sha256": "2a714df2f0a90c3adbaa3680a5fa233c4a947f297453f0b8ed6ee418651b8ab0",
+      "reason": "Reviewed fictional ledger export DSN fixture. All database entry points in this test file inject FakeConnection or a rejecting connect function; these literals only verify local identity, environment precedence and output redaction. Only this exact path and literal digest are exempt; no authentication uses the literal."
+    }
+  ],
+  "reviewed_binary_examples": [
+    {
+      "path": "examples/expense-policy.pdf",
+      "sha256": "d14debda8a7bf9e977234c479c417152afc70907f3db14243b8ae951a7ae66ba",
+      "size_bytes": 3043,
+      "format": "pdf",
+      "reason": "Generated fictional expense-policy teaching fixture; additionally inspect bounded document structure and extracted text on each audit."
+    },
+    {
+      "path": "examples/expense-policy.docx",
+      "sha256": "dbaaa1cc4ff5488fedc9c88ec17fe27ebdbc32d2e721201debaf0ca242031d85",
+      "size_bytes": 37040,
+      "format": "docx",
+      "reason": "Generated fictional expense-policy teaching fixture; additionally inspect bounded document structure and extracted text on each audit."
+    }
+  ]
+}

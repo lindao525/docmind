@@ -1,0 +1,150 @@
+# CI-only dependencies. Always invoke via scripts/ci_environment.py; never root .env.
+name: ${CI_PROJECT:?Use ci_environment prepare}
+x-common: &common
+  restart: "no"
+  pids_limit: 128
+  labels:
+    docmind.ci.owner: docmind-ci-environment-v1
+    docmind.ci.run: ${CI_RUN_ID:?Missing run owner}
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+services:
+  postgres:
+    <<: *common
+    profiles: [postgres, storage, retrieval, control, oidc]
+    image: postgres:18.6-alpine@sha256:898c60cb390d1085bc97bdd6a1ae968757421df394b071848b52b1c09c89d6a5
+    environment:
+      POSTGRES_USER: docmind_admin
+      POSTGRES_DB: docmind
+      POSTGRES_PASSWORD: ${DOCMIND_POSTGRES_ADMIN_PASSWORD:?}
+      DOCMIND_APP_DB_PASSWORD: ${CI_POSTGRES_PASSWORD:?}
+    ports: ["127.0.0.1:${CI_POSTGRES_PORT:?}:5432"]
+    volumes:
+      - ${CI_DATA_DIR:?}/postgres:/var/lib/postgresql
+      - ${CI_DATA_DIR:?}/postgres-init.sh:/docker-entrypoint-initdb.d/01-app-user.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U docmind_admin -d docmind"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+    mem_limit: 512m
+    cpus: 0.75
+  objects:
+    <<: *common
+    profiles: [storage, retrieval]
+    image: rustfs/rustfs@sha256:9ca9559533b537d10482fe923288b676ad08f92a7069d9a17327fbae3cab688b
+    command: [/data]
+    environment:
+      RUSTFS_ACCESS_KEY: ${DOCMIND_S3_ACCESS_KEY:?}
+      RUSTFS_SECRET_KEY: ${DOCMIND_S3_SECRET_KEY:?}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+    ports: ["127.0.0.1:${CI_OBJECTS_PORT:?}:9000"]
+    volumes:
+      - ${CI_DATA_DIR:?}/objects:/data
+      - ${CI_DATA_DIR:?}/objects-logs:/logs
+    mem_limit: 1g
+    cpus: 1.0
+  qdrant:
+    <<: *common
+    profiles: [retrieval]
+    image: qdrant/qdrant:v1.20.0@sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2
+    environment:
+      QDRANT__SERVICE__API_KEY: ${DOCMIND_QDRANT_API_KEY:?}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports: ["127.0.0.1:${CI_QDRANT_PORT:?}:6333"]
+    volumes: ["${CI_DATA_DIR:?}/qdrant:/qdrant/storage"]
+    mem_limit: 512m
+    cpus: 0.75
+  opensearch:
+    <<: *common
+    profiles: [retrieval]
+    image: public.ecr.aws/opensearchproject/opensearch:3.9.0@sha256:13487e0953520edf6cc866dfc672fd67a70ab122aa7d84d4a6c97106f84d3f84
+    environment:
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms384m -Xmx384m"
+    ports: ["127.0.0.1:${CI_OPENSEARCH_PORT:?}:9200"]
+    volumes:
+      - ${CI_DATA_DIR:?}/opensearch/data:/usr/share/opensearch/data
+      - ${CI_DATA_DIR:?}/opensearch/logs:/usr/share/opensearch/logs
+      - ${CI_DATA_DIR:?}/opensearch/opensearch.yml:/usr/share/opensearch/config/opensearch.yml:ro
+      - ${CI_DATA_DIR:?}/opensearch/security:/usr/share/opensearch/config/opensearch-security:ro
+      - ${CI_DATA_DIR:?}/opensearch/certs/ca.pem:/usr/share/opensearch/config/certs/ca.pem:ro
+      - ${CI_DATA_DIR:?}/opensearch/certs/node.pem:/usr/share/opensearch/config/certs/node.pem:ro
+      - ${CI_DATA_DIR:?}/opensearch/certs/node-key.pem:/usr/share/opensearch/config/certs/node-key.pem:ro
+    ulimits:
+      nofile: {soft: 65536, hard: 65536}
+    mem_limit: 1536m
+    cpus: 1.0
+  resource-control:
+    <<: *common
+    profiles: [control]
+    image: redis:8.10.2-alpine3.23@sha256:0bf6577d7774e592b29d093e3ac9390eb91e13d72c21e506afce736de5e0eeb0
+    entrypoint: [/bin/sh, /usr/local/etc/redis/entrypoint.sh]
+    environment:
+      DOCMIND_CONTROL_REDIS_PASSWORD: ${DOCMIND_CONTROL_REDIS_PASSWORD:?}
+    ports: ["127.0.0.1:${CI_CONTROL_PORT:?}:6379"]
+    volumes:
+      - ${CI_DATA_DIR:?}/control:/data
+      - ${CI_ROOT:?}/deploy/resource-control/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ${CI_ROOT:?}/deploy/resource-control/entrypoint.sh:/usr/local/etc/redis/entrypoint.sh:ro
+    tmpfs: ["/run/redis:size=1m,mode=0700"]
+    mem_limit: 256m
+    cpus: 0.25
+  answer-cache:
+    <<: *common
+    profiles: [control]
+    image: redis:8.10.2-alpine3.23@sha256:0bf6577d7774e592b29d093e3ac9390eb91e13d72c21e506afce736de5e0eeb0
+    entrypoint: [/bin/sh, /usr/local/etc/redis/entrypoint.sh]
+    environment:
+      DOCMIND_ANSWER_CACHE_REDIS_PASSWORD: ${DOCMIND_ANSWER_CACHE_REDIS_PASSWORD:?}
+    ports: ["127.0.0.1:${CI_CACHE_PORT:?}:6379"]
+    volumes:
+      - ${CI_DATA_DIR:?}/cache:/data
+      - ${CI_ROOT:?}/deploy/answer-cache/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ${CI_ROOT:?}/deploy/answer-cache/entrypoint.sh:/usr/local/etc/redis/entrypoint.sh:ro
+    tmpfs: ["/run/redis:size=1m,mode=0700"]
+    mem_limit: 384m
+    cpus: 0.25
+  keycloak-postgres:
+    <<: *common
+    profiles: [oidc]
+    image: postgres:18.6-alpine@sha256:898c60cb390d1085bc97bdd6a1ae968757421df394b071848b52b1c09c89d6a5
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_DB: keycloak
+      POSTGRES_PASSWORD: ${CI_KEYCLOAK_DB_PASSWORD:?}
+    volumes: ["${CI_DATA_DIR:?}/keycloak-postgres:/var/lib/postgresql"]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U keycloak -d keycloak"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+    mem_limit: 384m
+    cpus: 0.5
+  keycloak:
+    <<: *common
+    profiles: [oidc]
+    image: quay.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b
+    command: [start-dev, --import-realm]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${CI_KEYCLOAK_DB_PASSWORD:?}
+      KC_HOSTNAME: http://127.0.0.1:${CI_KEYCLOAK_PORT:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ci-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${CI_KEYCLOAK_ADMIN_PASSWORD:?}
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx512m"
+    ports: ["127.0.0.1:${CI_KEYCLOAK_PORT:?}:8080"]
+    volumes: ["${CI_DATA_DIR:?}/realm.json:/opt/keycloak/data/import/realm.json:ro"]
+    depends_on:
+      keycloak-postgres: {condition: service_healthy}
+    mem_limit: 1g
+    cpus: 1.0
+networks:
+  default:
+    labels:
+      docmind.ci.owner: docmind-ci-environment-v1
+      docmind.ci.run: ${CI_RUN_ID:?}

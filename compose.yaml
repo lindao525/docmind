@@ -1,0 +1,679 @@
+name: docmind
+
+x-observability-environment: &observability-environment
+  DOCMIND_OBSERVABILITY_ENABLED: "${DOCMIND_OBSERVABILITY_ENABLED:-false}"
+  DOCMIND_OBSERVABILITY_OTLP_ENDPOINT: http://otel-privacy-gateway:4318
+  DOCMIND_OBSERVABILITY_INGEST_TOKEN: "${DOCMIND_OBSERVABILITY_INGEST_TOKEN:?Initialize observability credentials first}"
+  DOCMIND_OBSERVABILITY_PSEUDONYM_KEY: "${DOCMIND_OBSERVABILITY_PSEUDONYM_KEY:?Initialize observability credentials first}"
+  DOCMIND_OBSERVABILITY_LOG_DIR: /opt/docmind/data/observability/logs
+  DOCMIND_OBSERVABILITY_LOG_MAX_BYTES: "${DOCMIND_OBSERVABILITY_LOG_MAX_BYTES:-5242880}"
+  DOCMIND_OBSERVABILITY_LOG_BACKUPS: "${DOCMIND_OBSERVABILITY_LOG_BACKUPS:-2}"
+  DOCMIND_OBSERVABILITY_TRACE_SAMPLE_RATIO: "${DOCMIND_OBSERVABILITY_TRACE_SAMPLE_RATIO:-1.0}"
+  DOCMIND_OBSERVABILITY_BATCH_QUEUE_SIZE: "${DOCMIND_OBSERVABILITY_BATCH_QUEUE_SIZE:-512}"
+  DOCMIND_OBSERVABILITY_BATCH_SIZE: "${DOCMIND_OBSERVABILITY_BATCH_SIZE:-64}"
+  DOCMIND_OBSERVABILITY_BATCH_DELAY_MS: "${DOCMIND_OBSERVABILITY_BATCH_DELAY_MS:-500}"
+  DOCMIND_OBSERVABILITY_EXPORT_TIMEOUT_SECONDS: "${DOCMIND_OBSERVABILITY_EXPORT_TIMEOUT_SECONDS:-2}"
+  DOCMIND_OBSERVABILITY_METRIC_INTERVAL_SECONDS: "${DOCMIND_OBSERVABILITY_METRIC_INTERVAL_SECONDS:-5}"
+  DOCMIND_OBSERVABILITY_SHUTDOWN_TIMEOUT_SECONDS: "${DOCMIND_OBSERVABILITY_SHUTDOWN_TIMEOUT_SECONDS:-10}"
+
+x-ingestion-service: &ingestion-service
+  image: docmind-ingestion:0.23.0
+  build:
+    context: .
+    dockerfile: deploy/worker/Dockerfile
+  environment: &ingestion-environment
+    <<: *observability-environment
+    DOCMIND_MAX_UPLOAD_BYTES: "${DOCMIND_MAX_UPLOAD_BYTES:-2097152}"
+    DOCMIND_MULTIPART_OVERHEAD_BYTES: "${DOCMIND_MULTIPART_OVERHEAD_BYTES:-65536}"
+    DOCMIND_PREVIEW_CHARS: "${DOCMIND_PREVIEW_CHARS:-500}"
+    DOCMIND_PARSE_TIMEOUT_SECONDS: "${DOCMIND_PARSE_TIMEOUT_SECONDS:-20}"
+    DOCMIND_PARSE_MAX_PARALLEL: "${DOCMIND_PARSE_MAX_PARALLEL:-2}"
+    DOCMIND_PARSE_MAX_PAGES: "${DOCMIND_PARSE_MAX_PAGES:-200}"
+    DOCMIND_PARSE_MAX_SECTIONS: "${DOCMIND_PARSE_MAX_SECTIONS:-5000}"
+    DOCMIND_PARSE_MAX_CHARS: "${DOCMIND_PARSE_MAX_CHARS:-1000000}"
+    DOCMIND_PARSE_MAX_EXPANDED_BYTES: "${DOCMIND_PARSE_MAX_EXPANDED_BYTES:-33554432}"
+    DOCMIND_PARSE_MAX_PDF_STREAM_BYTES: "${DOCMIND_PARSE_MAX_PDF_STREAM_BYTES:-2097152}"
+    DOCMIND_PARSE_MAX_ZIP_MEMBERS: "${DOCMIND_PARSE_MAX_ZIP_MEMBERS:-2000}"
+    DOCMIND_CHUNK_MAX_CHARS: "${DOCMIND_CHUNK_MAX_CHARS:-800}"
+    DOCMIND_CHUNK_OVERLAP_CHARS: "${DOCMIND_CHUNK_OVERLAP_CHARS:-100}"
+    DOCMIND_CHUNK_INCLUDE_HEADING: "${DOCMIND_CHUNK_INCLUDE_HEADING:-true}"
+    DOCMIND_CHUNK_TABLE_HEADER_ROWS: "${DOCMIND_CHUNK_TABLE_HEADER_ROWS:-1}"
+    DOCMIND_CHUNK_MAX_CHUNKS: "${DOCMIND_CHUNK_MAX_CHUNKS:-5000}"
+    DOCMIND_CHUNK_MAX_OUTPUT_CHARS: "${DOCMIND_CHUNK_MAX_OUTPUT_CHARS:-5000000}"
+    DOCMIND_CHUNK_MAX_CITATIONS: "${DOCMIND_CHUNK_MAX_CITATIONS:-100000}"
+    DOCMIND_STORAGE_ENABLED: "${DOCMIND_STORAGE_ENABLED:-false}"
+    DOCMIND_S3_ACCESS_KEY: "${DOCMIND_S3_ACCESS_KEY:?Initialize application credentials first}"
+    DOCMIND_S3_SECRET_KEY: "${DOCMIND_S3_SECRET_KEY:?Initialize application credentials first}"
+    DOCMIND_S3_BUCKET: "${DOCMIND_S3_BUCKET:-docmind-originals}"
+    DOCMIND_S3_REGION: "${DOCMIND_S3_REGION:-us-east-1}"
+    DOCMIND_MODEL_API_HOST: "${DOCMIND_MODEL_API_HOST:-}"
+    DOCMIND_MODEL_API_KEY: "${DOCMIND_MODEL_API_KEY:?Initialize application credentials first}"
+    DOCMIND_EMBEDDING_MODEL: "${DOCMIND_EMBEDDING_MODEL:-text-embedding-v4}"
+    DOCMIND_EMBEDDING_DIMENSIONS: "${DOCMIND_EMBEDDING_DIMENSIONS:-1024}"
+    DOCMIND_GENERATION_MODEL: "${DOCMIND_GENERATION_MODEL:-qwen-plus-2025-12-01}"
+    DOCMIND_RERANK_MODEL: "${DOCMIND_RERANK_MODEL:-qwen3-rerank}"
+    DOCMIND_RERANK_ENABLED: "${DOCMIND_RERANK_ENABLED:-false}"
+    DOCMIND_RERANK_MAX_INPUT_BYTES: "${DOCMIND_RERANK_MAX_INPUT_BYTES:-512000}"
+    DOCMIND_RERANK_TIMEOUT_SECONDS: "${DOCMIND_RERANK_TIMEOUT_SECONDS:-30}"
+    DOCMIND_RERANK_MAX_PARALLEL: "${DOCMIND_RERANK_MAX_PARALLEL:-2}"
+    DOCMIND_QUERY_REWRITE_ENABLED: "${DOCMIND_QUERY_REWRITE_ENABLED:-false}"
+    DOCMIND_MODEL_MONTHLY_BUDGET_CNY: "${DOCMIND_MODEL_MONTHLY_BUDGET_CNY:-50}"
+    DOCMIND_MODEL_VERIFICATION_BUDGET_CNY: "${DOCMIND_MODEL_VERIFICATION_BUDGET_CNY:-1}"
+    DOCMIND_MODEL_JOB_BUDGET_CNY: "${DOCMIND_MODEL_JOB_BUDGET_CNY:-5}"
+    DOCMIND_VECTOR_ENABLED: "${DOCMIND_VECTOR_ENABLED:-false}"
+    DOCMIND_QDRANT_API_KEY: "${DOCMIND_QDRANT_API_KEY:?Initialize application credentials first}"
+    DOCMIND_VECTOR_COLLECTION_PREFIX: "${DOCMIND_VECTOR_COLLECTION_PREFIX:-docmind}"
+    DOCMIND_VECTOR_BATCH_SIZE: "${DOCMIND_VECTOR_BATCH_SIZE:-64}"
+    DOCMIND_RETRIEVAL_ENABLED: "${DOCMIND_RETRIEVAL_ENABLED:-false}"
+    DOCMIND_GENERATION_ENABLED: "${DOCMIND_GENERATION_ENABLED:-false}"
+    DOCMIND_GENERATION_MAX_INPUT_BYTES: "${DOCMIND_GENERATION_MAX_INPUT_BYTES:-48000}"
+    DOCMIND_GENERATION_MAX_OUTPUT_TOKENS: "${DOCMIND_GENERATION_MAX_OUTPUT_TOKENS:-2048}"
+    DOCMIND_GENERATION_MAX_PARALLEL: "${DOCMIND_GENERATION_MAX_PARALLEL:-2}"
+    DOCMIND_GENERATION_TIMEOUT_SECONDS: "${DOCMIND_GENERATION_TIMEOUT_SECONDS:-60}"
+    DOCMIND_STREAM_DRAFT_ENABLED: "${DOCMIND_STREAM_DRAFT_ENABLED:-false}"
+    DOCMIND_STREAM_TOTAL_TIMEOUT_SECONDS: "${DOCMIND_STREAM_TOTAL_TIMEOUT_SECONDS:-180}"
+    DOCMIND_STREAM_FIRST_CONTENT_TIMEOUT_SECONDS: "${DOCMIND_STREAM_FIRST_CONTENT_TIMEOUT_SECONDS:-20}"
+    DOCMIND_STREAM_HEARTBEAT_SECONDS: "${DOCMIND_STREAM_HEARTBEAT_SECONDS:-5}"
+    DOCMIND_STREAM_SEND_TIMEOUT_SECONDS: "${DOCMIND_STREAM_SEND_TIMEOUT_SECONDS:-10}"
+    DOCMIND_STREAM_SLOW_CONSUMER_SECONDS: "${DOCMIND_STREAM_SLOW_CONSUMER_SECONDS:-10}"
+    DOCMIND_STREAM_QUEUE_EVENTS: "${DOCMIND_STREAM_QUEUE_EVENTS:-32}"
+    DOCMIND_STREAM_QUEUE_BYTES: "${DOCMIND_STREAM_QUEUE_BYTES:-2097152}"
+    DOCMIND_STREAM_MAX_EVENT_BYTES: "${DOCMIND_STREAM_MAX_EVENT_BYTES:-1048576}"
+    DOCMIND_STREAM_SHUTDOWN_TIMEOUT_SECONDS: "${DOCMIND_STREAM_SHUTDOWN_TIMEOUT_SECONDS:-45}"
+    DOCMIND_STREAM_MAX_EVENTS: "${DOCMIND_STREAM_MAX_EVENTS:-10000}"
+    DOCMIND_STREAM_MAX_TOTAL_BYTES: "${DOCMIND_STREAM_MAX_TOTAL_BYTES:-16777216}"
+    DOCMIND_STREAM_PROVIDER_MAX_BYTES: "${DOCMIND_STREAM_PROVIDER_MAX_BYTES:-4194304}"
+    DOCMIND_STREAM_PROVIDER_MAX_EVENTS: "${DOCMIND_STREAM_PROVIDER_MAX_EVENTS:-8192}"
+    DOCMIND_STREAM_PROVIDER_MAX_LINE_BYTES: "${DOCMIND_STREAM_PROVIDER_MAX_LINE_BYTES:-262144}"
+    DOCMIND_RETRIEVAL_MAX_CANDIDATES: "${DOCMIND_RETRIEVAL_MAX_CANDIDATES:-200}"
+    DOCMIND_RETRIEVAL_MAX_INDEX_POINTS: "${DOCMIND_RETRIEVAL_MAX_INDEX_POINTS:-5000}"
+    DOCMIND_RETRIEVAL_MAX_PARALLEL: "${DOCMIND_RETRIEVAL_MAX_PARALLEL:-2}"
+    DOCMIND_RETRIEVAL_OVERLAP_RATIO: "${DOCMIND_RETRIEVAL_OVERLAP_RATIO:-1.0}"
+    DOCMIND_KEYWORD_ENABLED: "${DOCMIND_KEYWORD_ENABLED:-false}"
+    DOCMIND_OPENSEARCH_USERNAME: "${DOCMIND_OPENSEARCH_USERNAME:-docmind_service}"
+    DOCMIND_OPENSEARCH_PASSWORD: "${DOCMIND_OPENSEARCH_PASSWORD:?Initialize application credentials first}"
+    DOCMIND_OPENSEARCH_INDEX_PREFIX: "${DOCMIND_OPENSEARCH_INDEX_PREFIX:-docmind_lexical}"
+    DOCMIND_HYBRID_RRF_CONSTANT: "${DOCMIND_HYBRID_RRF_CONSTANT:-60}"
+    DOCMIND_ACCESS_MODE: "${DOCMIND_ACCESS_MODE:-closed}"
+    DOCMIND_LOCAL_ACTOR_ID: "${DOCMIND_LOCAL_ACTOR_ID:-00000000-0000-4000-8000-000000000003}"
+    DOCMIND_LOCAL_ORGANIZATION_ID: "${DOCMIND_LOCAL_ORGANIZATION_ID:-00000000-0000-4000-8000-000000000001}"
+    DOCMIND_LOCAL_KNOWLEDGE_BASE_ID: "${DOCMIND_LOCAL_KNOWLEDGE_BASE_ID:-00000000-0000-4000-8000-000000000002}"
+    DOCMIND_OIDC_ISSUER: "${DOCMIND_OIDC_ISSUER:-http://127.0.0.1:18080/realms/docmind}"
+    DOCMIND_OIDC_AUDIENCE: "${DOCMIND_OIDC_AUDIENCE:-docmind-api}"
+    DOCMIND_OIDC_CLIENT_ID: "${DOCMIND_OIDC_CLIENT_ID:-docmind-browser}"
+    DOCMIND_OIDC_ALLOW_LOOPBACK_HTTP: "${DOCMIND_OIDC_ALLOW_LOOPBACK_HTTP:-false}"
+    DOCMIND_OIDC_JWKS_CACHE_SECONDS: "${DOCMIND_OIDC_JWKS_CACHE_SECONDS:-300}"
+    DOCMIND_OIDC_JWKS_MIN_REFRESH_SECONDS: "${DOCMIND_OIDC_JWKS_MIN_REFRESH_SECONDS:-5}"
+    DOCMIND_OIDC_TIMEOUT_SECONDS: "${DOCMIND_OIDC_TIMEOUT_SECONDS:-5}"
+    DOCMIND_OIDC_LEEWAY_SECONDS: "${DOCMIND_OIDC_LEEWAY_SECONDS:-10}"
+    DOCMIND_OIDC_MAX_TOKEN_BYTES: "${DOCMIND_OIDC_MAX_TOKEN_BYTES:-16384}"
+    DOCMIND_INGESTION_ENABLED: "${DOCMIND_INGESTION_ENABLED:-false}"
+    DOCMIND_INGESTION_REDIS_CONNECT_TIMEOUT_SECONDS: "${DOCMIND_INGESTION_REDIS_CONNECT_TIMEOUT_SECONDS:-3}"
+    DOCMIND_INGESTION_REDIS_SOCKET_TIMEOUT_SECONDS: "${DOCMIND_INGESTION_REDIS_SOCKET_TIMEOUT_SECONDS:-5}"
+    DOCMIND_INGESTION_MAX_PENDING_JOBS: "${DOCMIND_INGESTION_MAX_PENDING_JOBS:-100}"
+    DOCMIND_INGESTION_MAX_PENDING_PER_ORGANIZATION: "${DOCMIND_INGESTION_MAX_PENDING_PER_ORGANIZATION:-20}"
+    DOCMIND_INGESTION_LEASE_SECONDS: "${DOCMIND_INGESTION_LEASE_SECONDS:-90}"
+    DOCMIND_INGESTION_HEARTBEAT_SECONDS: "${DOCMIND_INGESTION_HEARTBEAT_SECONDS:-10}"
+    DOCMIND_INGESTION_MAX_ATTEMPTS: "${DOCMIND_INGESTION_MAX_ATTEMPTS:-3}"
+    DOCMIND_INGESTION_RETRY_BASE_SECONDS: "${DOCMIND_INGESTION_RETRY_BASE_SECONDS:-2}"
+    DOCMIND_INGESTION_RETRY_MAX_SECONDS: "${DOCMIND_INGESTION_RETRY_MAX_SECONDS:-30}"
+    DOCMIND_INGESTION_SOURCE_UPLOAD_TIMEOUT_SECONDS: "${DOCMIND_INGESTION_SOURCE_UPLOAD_TIMEOUT_SECONDS:-60}"
+    DOCMIND_INGESTION_DISPATCH_INTERVAL_SECONDS: "${DOCMIND_INGESTION_DISPATCH_INTERVAL_SECONDS:-30}"
+    DOCMIND_INGESTION_TASK_SOFT_TIME_LIMIT_SECONDS: "${DOCMIND_INGESTION_TASK_SOFT_TIME_LIMIT_SECONDS:-1740}"
+    DOCMIND_INGESTION_TASK_TIME_LIMIT_SECONDS: "${DOCMIND_INGESTION_TASK_TIME_LIMIT_SECONDS:-1800}"
+    DOCMIND_INGESTION_VISIBILITY_TIMEOUT_SECONDS: "${DOCMIND_INGESTION_VISIBILITY_TIMEOUT_SECONDS:-3600}"
+    DOCMIND_DATABASE_URL: "postgresql+psycopg://docmind:${DOCMIND_POSTGRES_PASSWORD:?Initialize application credentials first}@postgres:5432/docmind"
+    DOCMIND_REDIS_URL: "redis://docmind_broker:${DOCMIND_REDIS_PASSWORD:?Initialize local broker credentials first}@redis:6379/0"
+    DOCMIND_S3_ENDPOINT_URL: http://objects:9000
+    DOCMIND_QDRANT_URL: http://qdrant:6333
+    DOCMIND_OPENSEARCH_URL: https://opensearch:9200
+    DOCMIND_OPENSEARCH_CA_FILE: /run/docmind/opensearch-ca.pem
+  volumes:
+    - ./data/worker:/opt/docmind/data
+    - ./data/opensearch/certs/ca.pem:/run/docmind/opensearch-ca.pem:ro
+  depends_on:
+    redis:
+      condition: service_healthy
+    postgres:
+      condition: service_healthy
+    objects:
+      condition: service_started
+    qdrant:
+      condition: service_started
+    opensearch:
+      condition: service_started
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 128
+  stop_grace_period: 120s
+  restart: unless-stopped
+  logging:
+    options:
+      max-size: "10m"
+      max-file: "2"
+
+services:
+  postgres:
+    image: postgres:18.6-alpine@sha256:898c60cb390d1085bc97bdd6a1ae968757421df394b071848b52b1c09c89d6a5
+    environment:
+      POSTGRES_USER: docmind_admin
+      POSTGRES_DB: docmind
+      POSTGRES_PASSWORD: ${DOCMIND_POSTGRES_ADMIN_PASSWORD:?Initialize local credentials first}
+      DOCMIND_APP_DB_PASSWORD: ${DOCMIND_POSTGRES_PASSWORD:?Initialize local credentials first}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./deploy/postgres/01-app-user.sh:/docker-entrypoint-initdb.d/01-app-user.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docmind_admin -d docmind"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 1g
+    cpus: 1.0
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  objects:
+    image: rustfs/rustfs@sha256:9ca9559533b537d10482fe923288b676ad08f92a7069d9a17327fbae3cab688b
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${DOCMIND_S3_ACCESS_KEY:?Initialize local credentials first}
+      RUSTFS_SECRET_KEY: ${DOCMIND_S3_SECRET_KEY:?Initialize local credentials first}
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+    ports:
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
+    volumes:
+      - object_data:/data
+    mem_limit: 2g
+    cpus: 2.0
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.0@sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2
+    environment:
+      QDRANT__SERVICE__API_KEY: ${DOCMIND_QDRANT_API_KEY:?Initialize local credentials first}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports:
+      - "127.0.0.1:16333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    mem_limit: 1g
+    cpus: 1.0
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  opensearch:
+    image: public.ecr.aws/opensearchproject/opensearch:3.9.0@sha256:13487e0953520edf6cc866dfc672fd67a70ab122aa7d84d4a6c97106f84d3f84
+    environment:
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:19200:9200"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+      - ./deploy/opensearch/opensearch.yml:/usr/share/opensearch/config/opensearch.yml:ro
+      - ./data/opensearch/security:/usr/share/opensearch/config/opensearch-security:ro
+      - ./data/opensearch/certs/ca.pem:/usr/share/opensearch/config/certs/ca.pem:ro
+      - ./data/opensearch/certs/node.pem:/usr/share/opensearch/config/certs/node.pem:ro
+      - ./data/opensearch/certs/node-key.pem:/usr/share/opensearch/config/certs/node-key.pem:ro
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    mem_limit: 2g
+    cpus: 1.5
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  keycloak-postgres:
+    image: postgres:18.6-alpine@sha256:898c60cb390d1085bc97bdd6a1ae968757421df394b071848b52b1c09c89d6a5
+    environment:
+      POSTGRES_USER: keycloak_admin
+      POSTGRES_DB: keycloak
+      POSTGRES_PASSWORD: ${DOCMIND_KEYCLOAK_DB_ADMIN_PASSWORD:?Initialize Keycloak credentials first}
+      DOCMIND_KEYCLOAK_APP_DB_PASSWORD: ${DOCMIND_KEYCLOAK_DB_PASSWORD:?Initialize Keycloak credentials first}
+    volumes:
+      - keycloak_postgres_data:/var/lib/postgresql
+      - ./deploy/keycloak/01-app-user.sh:/docker-entrypoint-initdb.d/01-app-user.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak_admin -d keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  keycloak:
+    build:
+      context: ./deploy/keycloak
+    image: docmind-keycloak:26.8.1
+    command: ["start", "--optimized"]
+    environment:
+      KC_DB_URL: jdbc:postgresql://keycloak-postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${DOCMIND_KEYCLOAK_DB_PASSWORD:?Initialize Keycloak credentials first}
+      KC_DB_POOL_INITIAL_SIZE: "3"
+      KC_DB_POOL_MIN_SIZE: "3"
+      KC_DB_POOL_MAX_SIZE: "10"
+      KC_HOSTNAME: http://127.0.0.1:18080
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_MANAGEMENT_SCHEME: http
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${DOCMIND_KEYCLOAK_ADMIN_USERNAME:?Initialize Keycloak credentials first}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${DOCMIND_KEYCLOAK_ADMIN_PASSWORD:?Initialize Keycloak credentials first}
+    ports:
+      - "127.0.0.1:18080:8080"
+      - "127.0.0.1:19090:9000"
+    depends_on:
+      keycloak-postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf 'GET /health/ready HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3;
+          read -r -t 5 status <&3;
+          [[ "$${status}" == *" 200 "* ]]
+      interval: 10s
+      timeout: 6s
+      start_period: 120s
+      retries: 18
+    mem_limit: 2g
+    cpus: 1.5
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  redis:
+    image: redis:8.10.2-alpine3.23@sha256:0bf6577d7774e592b29d093e3ac9390eb91e13d72c21e506afce736de5e0eeb0
+    entrypoint: ["/bin/sh", "/usr/local/etc/redis/entrypoint.sh"]
+    environment:
+      DOCMIND_REDIS_PASSWORD: ${DOCMIND_REDIS_PASSWORD:?Initialize local broker credentials first}
+    ports:
+      - "127.0.0.1:16379:6379"
+    volumes:
+      - ./data/redis:/data
+      - ./deploy/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./deploy/redis/entrypoint.sh:/usr/local/etc/redis/entrypoint.sh:ro
+    tmpfs:
+      - /run/redis:size=1m,mode=0700
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'REDISCLI_AUTH="$${DOCMIND_REDIS_PASSWORD}" redis-cli --user docmind_broker ping | grep -qx PONG'
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  resource-control:
+    image: redis:8.10.2-alpine3.23@sha256:0bf6577d7774e592b29d093e3ac9390eb91e13d72c21e506afce736de5e0eeb0
+    entrypoint: ["/bin/sh", "/usr/local/etc/redis/entrypoint.sh"]
+    environment:
+      DOCMIND_CONTROL_REDIS_PASSWORD: ${DOCMIND_CONTROL_REDIS_PASSWORD:?Initialize resource credentials first}
+    ports:
+      - "127.0.0.1:16380:6379"
+    volumes:
+      - ./data/resource-control:/data
+      - ./deploy/resource-control/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./deploy/resource-control/entrypoint.sh:/usr/local/etc/redis/entrypoint.sh:ro
+    tmpfs:
+      - /run/redis:size=1m,mode=0700
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$${DOCMIND_CONTROL_REDIS_PASSWORD}" redis-cli --user docmind_control ping | grep -qx PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  answer-cache:
+    image: redis:8.10.2-alpine3.23@sha256:0bf6577d7774e592b29d093e3ac9390eb91e13d72c21e506afce736de5e0eeb0
+    entrypoint: ["/bin/sh", "/usr/local/etc/redis/entrypoint.sh"]
+    environment:
+      DOCMIND_ANSWER_CACHE_REDIS_PASSWORD: ${DOCMIND_ANSWER_CACHE_REDIS_PASSWORD:?Initialize cache credentials first}
+    ports:
+      - "127.0.0.1:16381:6379"
+    volumes:
+      - ./data/answer-cache:/data
+      - ./deploy/answer-cache/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./deploy/answer-cache/entrypoint.sh:/usr/local/etc/redis/entrypoint.sh:ro
+    tmpfs:
+      - /run/redis:size=1m,mode=0700
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$${DOCMIND_ANSWER_CACHE_REDIS_PASSWORD}" redis-cli --user docmind_cache ping | grep -qx PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  ingestion-worker:
+    <<: *ingestion-service
+    environment:
+      <<: *ingestion-environment
+      DOCMIND_RESOURCE_ENABLED: "${DOCMIND_RESOURCE_ENABLED:-false}"
+      DOCMIND_RESOURCE_NAMESPACE: "${DOCMIND_RESOURCE_NAMESPACE:-docmind-r22}"
+      DOCMIND_RESOURCE_KEY_SECRET: "${DOCMIND_RESOURCE_KEY_SECRET:?Initialize resource credentials first}"
+      DOCMIND_CONTROL_REDIS_URL: "redis://docmind_control:${DOCMIND_CONTROL_REDIS_PASSWORD:?Initialize resource credentials first}@resource-control:6379/0"
+      DOCMIND_RESOURCE_REDIS_CONNECT_TIMEOUT_SECONDS: "${DOCMIND_RESOURCE_REDIS_CONNECT_TIMEOUT_SECONDS:-2}"
+      DOCMIND_RESOURCE_REDIS_SOCKET_TIMEOUT_SECONDS: "${DOCMIND_RESOURCE_REDIS_SOCKET_TIMEOUT_SECONDS:-2}"
+      DOCMIND_RESOURCE_MODEL_RATE_PERIOD_SECONDS: "${DOCMIND_RESOURCE_MODEL_RATE_PERIOD_SECONDS:-60}"
+      DOCMIND_RESOURCE_MODEL_GLOBAL_BURST: "${DOCMIND_RESOURCE_MODEL_GLOBAL_BURST:-120}"
+      DOCMIND_RESOURCE_MODEL_ORGANIZATION_BURST: "${DOCMIND_RESOURCE_MODEL_ORGANIZATION_BURST:-60}"
+      DOCMIND_RESOURCE_MODEL_PRINCIPAL_BURST: "${DOCMIND_RESOURCE_MODEL_PRINCIPAL_BURST:-30}"
+      DOCMIND_RESOURCE_MODEL_GLOBAL_CAPACITY: "${DOCMIND_RESOURCE_MODEL_GLOBAL_CAPACITY:-2}"
+      DOCMIND_RESOURCE_MODEL_ORGANIZATION_CAPACITY: "${DOCMIND_RESOURCE_MODEL_ORGANIZATION_CAPACITY:-2}"
+      DOCMIND_RESOURCE_MODEL_PRINCIPAL_CAPACITY: "${DOCMIND_RESOURCE_MODEL_PRINCIPAL_CAPACITY:-1}"
+      DOCMIND_RESOURCE_LEASE_SECONDS: "${DOCMIND_RESOURCE_LEASE_SECONDS:-30}"
+      DOCMIND_RESOURCE_HEARTBEAT_SECONDS: "${DOCMIND_RESOURCE_HEARTBEAT_SECONDS:-5}"
+      DOCMIND_RESOURCE_MODEL_WAIT_SECONDS: "${DOCMIND_RESOURCE_MODEL_WAIT_SECONDS:-1}"
+      DOCMIND_RESOURCE_INGESTION_MODEL_WAIT_SECONDS: "${DOCMIND_RESOURCE_INGESTION_MODEL_WAIT_SECONDS:-120}"
+      DOCMIND_RESOURCE_MODEL_TIMEOUT_SECONDS: "${DOCMIND_RESOURCE_MODEL_TIMEOUT_SECONDS:-180}"
+      DOCMIND_ANSWER_CACHE_ENABLED: "false"
+    depends_on:
+      resource-control:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      objects:
+        condition: service_started
+      qdrant:
+        condition: service_started
+      opensearch:
+        condition: service_started
+    command: ["celery", "-A", "app.ingestion.tasks:app", "worker", "--pool=prefork", "--concurrency=2", "--queues=docmind_ingestion", "--without-gossip", "--without-mingle", "--without-heartbeat", "--loglevel=INFO"]
+    mem_limit: 2g
+    cpus: 2.0
+
+  ingestion-dispatcher:
+    <<: *ingestion-service
+    command: ["python", "-m", "app.ingestion.dispatcher"]
+    mem_limit: 256m
+    cpus: 0.5
+
+  maintenance-worker:
+    image: docmind-ingestion:0.23.0
+    build:
+      context: .
+      dockerfile: deploy/worker/Dockerfile
+    command: ["python", "-m", "app.documents.maintenance"]
+    environment:
+      <<: *observability-environment
+      DOCMIND_MAINTENANCE_ENABLED: "true"
+      DOCMIND_MAINTENANCE_POLL_SECONDS: "${DOCMIND_MAINTENANCE_POLL_SECONDS:-2}"
+      DOCMIND_MAINTENANCE_LEASE_SECONDS: "${DOCMIND_MAINTENANCE_LEASE_SECONDS:-120}"
+      DOCMIND_MAINTENANCE_MAX_ATTEMPTS: "${DOCMIND_MAINTENANCE_MAX_ATTEMPTS:-3}"
+      DOCMIND_MAINTENANCE_RETRY_BASE_SECONDS: "${DOCMIND_MAINTENANCE_RETRY_BASE_SECONDS:-2}"
+      DOCMIND_MAINTENANCE_RETRY_MAX_SECONDS: "${DOCMIND_MAINTENANCE_RETRY_MAX_SECONDS:-60}"
+      DOCMIND_MAINTENANCE_SCAN_MAX_POINTS: "${DOCMIND_MAINTENANCE_SCAN_MAX_POINTS:-10000}"
+      DOCMIND_DATABASE_URL: "postgresql+psycopg://docmind:${DOCMIND_POSTGRES_PASSWORD:?Initialize application credentials first}@postgres:5432/docmind"
+      DOCMIND_QDRANT_URL: http://qdrant:6333
+      DOCMIND_QDRANT_API_KEY: "${DOCMIND_QDRANT_API_KEY:?Initialize application credentials first}"
+      DOCMIND_VECTOR_COLLECTION_PREFIX: "${DOCMIND_VECTOR_COLLECTION_PREFIX:-docmind}"
+      DOCMIND_OPENSEARCH_URL: https://opensearch:9200
+      DOCMIND_OPENSEARCH_USERNAME: "${DOCMIND_OPENSEARCH_USERNAME:-docmind_service}"
+      DOCMIND_OPENSEARCH_PASSWORD: "${DOCMIND_OPENSEARCH_PASSWORD:?Initialize application credentials first}"
+      DOCMIND_OPENSEARCH_INDEX_PREFIX: "${DOCMIND_OPENSEARCH_INDEX_PREFIX:-docmind_lexical}"
+      DOCMIND_OPENSEARCH_CA_FILE: /run/docmind/opensearch-ca.pem
+      DOCMIND_STORAGE_ENABLED: "false"
+      DOCMIND_INGESTION_ENABLED: "false"
+      DOCMIND_RETRIEVAL_ENABLED: "false"
+      DOCMIND_GENERATION_ENABLED: "false"
+    volumes:
+      - ./data/worker:/opt/docmind/data
+      - ./data/opensearch/certs/ca.pem:/run/docmind/opensearch-ca.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      opensearch:
+        condition: service_started
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    stop_grace_period: 120s
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  ledger-exporter:
+    image: docmind-ingestion:0.23.0
+    build:
+      context: .
+      dockerfile: deploy/worker/Dockerfile
+    command: ["python", "-m", "app.observability.ledger_exporter"]
+    environment:
+      <<: *observability-environment
+      DOCMIND_OBSERVABILITY_LEDGER_DATABASE_URL: "postgresql+psycopg://docmind_observer:${DOCMIND_OBSERVABILITY_LEDGER_PASSWORD:?Initialize read-only ledger credentials first}@postgres:5432/docmind"
+      DOCMIND_OBSERVABILITY_LEDGER_SNAPSHOT_INTERVAL_SECONDS: "${DOCMIND_OBSERVABILITY_LEDGER_SNAPSHOT_INTERVAL_SECONDS:-15}"
+      DOCMIND_ACCESS_MODE: closed
+      DOCMIND_STORAGE_ENABLED: "false"
+      DOCMIND_INGESTION_ENABLED: "false"
+      DOCMIND_MAINTENANCE_ENABLED: "false"
+      DOCMIND_RETRIEVAL_ENABLED: "false"
+      DOCMIND_GENERATION_ENABLED: "false"
+      DOCMIND_RESOURCE_ENABLED: "false"
+      DOCMIND_ANSWER_CACHE_ENABLED: "false"
+    volumes:
+      - ./data/observability/logs:/opt/docmind/data/observability/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      otel-privacy-gateway:
+        condition: service_started
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 64
+    stop_grace_period: 30s
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+
+  otel-privacy-gateway:
+    image: docmind-ingestion:0.23.0
+    build:
+      context: .
+      dockerfile: deploy/worker/Dockerfile
+    command: ["python", "-m", "app.observability.gateway"]
+    environment:
+      DOCMIND_OBSERVABILITY_ENABLED: "false"
+      DOCMIND_OBSERVABILITY_INGEST_TOKEN: "${DOCMIND_OBSERVABILITY_INGEST_TOKEN:?Initialize observability credentials first}"
+      DOCMIND_OBSERVABILITY_GATEWAY_UPSTREAM: http://otel-collector:4318
+      DOCMIND_OBSERVABILITY_LOG_DIR: /opt/docmind/data/observability/logs
+      DOCMIND_OBSERVABILITY_LOG_MAX_BYTES: "${DOCMIND_OBSERVABILITY_LOG_MAX_BYTES:-5242880}"
+      DOCMIND_OBSERVABILITY_LOG_BACKUPS: "${DOCMIND_OBSERVABILITY_LOG_BACKUPS:-2}"
+    ports:
+      - "127.0.0.1:14318:4318"
+    volumes:
+      - ./data/observability/logs:/opt/docmind/data/observability/logs
+      - ./data/observability/secrets/otel-collector-token:/run/secrets/otel-collector-token:ro
+    depends_on:
+      otel-collector:
+        condition: service_started
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 64
+    stop_grace_period: 15s
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.163.2@sha256:7f22d2a6748110ffb6a59bc0df448bccbf501cdb667d610ede4c61d3863d5849
+    command: ["--config=/etc/otelcol/config.yaml"]
+    environment:
+      GOMEMLIMIT: 128MiB
+    volumes:
+      - ./deploy/observability/collector.yaml:/etc/otelcol/config.yaml:ro
+      - ./data/observability/secrets/otel-collector-token:/run/secrets/otel-collector-token:ro
+      - ./data/observability/secrets/otel-scrape-token:/run/secrets/otel-scrape-token:ro
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+
+  tempo:
+    image: grafana/tempo:2.10.10@sha256:12b0820f13ffa10ce956b6e9acc3b03f3cffded99109be6cc09d106fe56e5d38
+    command: ["-config.file=/etc/tempo/config.yaml"]
+    volumes:
+      - ./deploy/observability/tempo.yaml:/etc/tempo/config.yaml:ro
+      - observability_tempo_data:/var/tempo
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+
+  prometheus:
+    image: prom/prometheus:v3.13.5@sha256:aafa9d694e6a883c02db516d9f6e5b84e14195f49a2a6456a4cca815edda72b9
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=1d
+      - --storage.tsdb.retention.size=1GB
+      - --log.level=warn
+    volumes:
+      - ./deploy/observability/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./data/observability/secrets/otel-scrape-token:/run/secrets/otel-scrape-token:ro
+      - observability_prometheus_data:/prometheus
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+
+  grafana:
+    image: grafana/grafana:13.2.4@sha256:dbbc38ea21103cefb50396340cd88afec779c7e070b0a7bf5a75b4ce46651d3f
+    environment:
+      GF_SECURITY_ADMIN_USER: "${DOCMIND_GRAFANA_ADMIN_USERNAME:?Initialize observability credentials first}"
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana-admin-password
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_AUTO_ASSIGN_ORG: "false"
+      GF_AUTH_BASIC_ENABLED: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_ANALYTICS_ENABLED: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_PREINSTALL_AUTO_UPDATE: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_LIVE_MAX_CONNECTIONS: "0"
+      GF_LOG_LEVEL: warn
+      GF_LOG_MODE: console
+      GF_SERVER_ROOT_URL: http://127.0.0.1:13000
+    ports:
+      - "127.0.0.1:13000:3000"
+    volumes:
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/etc/grafana/dashboards:ro
+      - ./data/observability/secrets/grafana-admin-password:/run/secrets/grafana-admin-password:ro
+      - observability_grafana_data:/var/lib/grafana
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+
+volumes:
+  postgres_data:
+  object_data:
+  qdrant_data:
+  opensearch_data:
+  keycloak_postgres_data:
+  observability_tempo_data:
+  observability_prometheus_data:
+  observability_grafana_data:

@@ -1,0 +1,659 @@
+{
+  "uid": "docmind-overview",
+  "title": "DocMind 本地可观测性与 LLMOps",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "tags": [
+    "docmind",
+    "lesson23"
+  ],
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "在 Explore 中查询链路",
+      "type": "link",
+      "url": "/explore?left=%7B%22datasource%22%3A%22docmind-tempo%22%7D"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP 请求速率",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(docmind_http_requests_total[1m]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "HTTP 错误比例",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(docmind_http_requests_total{status_class=\"5xx\"}[5m])) / clamp_min(sum(rate(docmind_http_requests_total[5m])), 0.000001)",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "HTTP P95 延迟",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(docmind_http_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "阶段 P95 延迟",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, operation) (rate(docmind_operation_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "模型调用速率",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (operation, outcome) (rate(docmind_model_calls_total[5m]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "模型输入 Token",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (model_alias) (increase(docmind_model_input_tokens_total[1h]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "模型输出 Token",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (model_alias) (increase(docmind_model_output_tokens_total[1h]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "缓存访问",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (cache_state) (rate(docmind_cache_accesses_total[5m]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "资源准入",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (rate(docmind_resource_admissions_total[5m]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "入库任务",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(docmind_ingestion_runs_total[1h]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "维护任务",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(docmind_maintenance_runs_total[1h]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "导出失败",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(docmind_telemetry_exports_total{outcome=\"error\"}[1h]))",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "账本金额：人民币元",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (fee_state) (docmind_ledger_cost_micro_cny) / 1000000",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyCNY"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "账本调用数量",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 48
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (fee_state) (docmind_ledger_calls)",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "账本最近成功快照年龄",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 56
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(docmind_ledger_snapshot_age)",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "账本快照成功状态",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 56
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(docmind_ledger_snapshot_success)",
+          "legendFormat": "{{operation}} {{outcome}} {{fee_state}} {{cache_state}} {{model_alias}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "维护处理对象数量",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "docmind-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 64
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (maintenance_kind, outcome) (increase(docmind_maintenance_items_total[1h]))",
+          "legendFormat": "{{maintenance_kind}} {{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    }
+  ],
+  "description": "本地 OTLP → Collector → Prometheus / Tempo。指标为有限维度；金额来自 PostgreSQL 只读聚合快照，不是进程 Counter。无流量时部分图表无序列；导出失败不能凭缺失指标判定为零。"
+}

@@ -1,0 +1,8 @@
+{
+  "question": "星桥资料的发布批准窗口为周几？",
+  "series_ids": ["00000000-0000-4000-8000-000000000021"],
+  "retrieval_mode": "hybrid",
+  "candidate_k": 5,
+  "top_k": 5,
+  "max_context_chars": 6000
+}

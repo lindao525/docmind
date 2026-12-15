@@ -1,0 +1,3 @@
+apiVersion: 1
+# Routing to external recipients requires a separate explicit user decision.
+contactPoints: []

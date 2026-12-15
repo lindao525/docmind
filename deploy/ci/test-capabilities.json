@@ -1,0 +1,259 @@
+{
+  "schema_version": "docmind-ci-capabilities-v1",
+  "policy": "Manually reviewed, content-hash-bound entries only. AST imported-test closure is unioned conservatively; inventory draft is never an execution allowlist. Any missing or changed entry requires explicit review.",
+  "paid_model_requests_allowed": false,
+  "files": {
+    "tests/test_ci_plan.py": {
+      "sha256": "36bc0530e1250d2124b26e294cd0d645f48a05f61a946bfa191b4b6c1c465766",
+      "capabilities": [],
+      "review_note": "Synthetic Git trees and bounded planner contracts; no application imports or external clients."
+    },
+    "tests/test_ci_run.py": {
+      "sha256": "a2f52b37797c3f36e7e70454d5a57fc53ef7e7ad89cdfefca071d5c9b7790822",
+      "capabilities": [],
+      "review_note": "CI runner contracts use synthetic subprocess/report fixtures; no external services or paid requests."
+    },
+    "tests/test_ci_environment.py": {
+      "sha256": "b82458eb81987858346eee910b08020618dc37ce52a40b00c61e7cca2338905e",
+      "capabilities": [],
+      "review_note": "CI environment configuration and ownership contracts; subprocess clients are mocked; no external services."
+    },
+    "tests/test_repository_audit.py": {
+      "sha256": "290c4c00138c138c3cea2722ccb97c50e72db495e3b8e6403cdc4cb99ed25c75",
+      "capabilities": [],
+      "review_note": "Publication scanner contracts over synthetic temporary trees; no external services."
+    },
+    "tests/test_observability_ledger.py": {
+      "sha256": "66b42cf0cd467efce42aec62696d8465489f41de1de94e2bb23dd57a66b63d46",
+      "capabilities": [
+        "postgres"
+      ],
+      "review_note": "Reviewed ledger_pg fixture creates isolated database/role and migrations; two exact bootstrap nodes require real PostgreSQL."
+    },
+    "tests/test_document_storage.py": {
+      "sha256": "d0bc17846b1467be75a582532aca0496a5ee4fe4015e51806197aa1e88ffd746",
+      "capabilities": [
+        "postgres",
+        "s3"
+      ],
+      "review_note": "Reviewed environment fixture uses isolated PostgreSQL schema and S3 bucket; disables resource/cache and observability."
+    },
+    "tests/test_vector_storage.py": {
+      "sha256": "8112e7efafc041cf91c7e307c3683e9fe557d9a0100b4a9caa0b6d3db8479175",
+      "capabilities": [
+        "postgres",
+        "s3",
+        "qdrant"
+      ],
+      "review_note": "Reviewed vectors fixture uses native Qdrant plus imported real storage environment; isolated collection prefix."
+    },
+    "tests/test_ingestion_pipeline.py": {
+      "sha256": "6d8d45aee642ec6fda277129ae72d6e0aeb08e4be59fa1f8b16a3cd114f22700",
+      "capabilities": [
+        "postgres",
+        "s3",
+        "qdrant"
+      ],
+      "review_note": "Reviewed imported real storage/vector fixtures; ModelDouble never contacts a paid provider; keyword loop test substitutes requests."
+    },
+    "tests/test_retrieval_integration.py": {
+      "sha256": "3ccfb311b4a00084013b3faca2fd2710ef212c8ac3c865d87831a63d5c9377d8",
+      "capabilities": [
+        "postgres",
+        "s3",
+        "qdrant"
+      ],
+      "review_note": "Reviewed real storage/vector fixtures; QueryDouble supplies embeddings without provider requests."
+    },
+    "tests/test_keyword_integration.py": {
+      "sha256": "8510239a15d9f52b9073139a2ec8e4ceef93b771a423120ceeac6aae76a4df45",
+      "capabilities": [
+        "postgres",
+        "s3",
+        "qdrant",
+        "opensearch"
+      ],
+      "review_note": "Reviewed native OpenSearch fixture plus imported vectors/storage; query model is an explicit double."
+    },
+    "tests/test_stream_answer_e2e.py": {
+      "sha256": "7d57598ee691c95ec70e0c5be1016d58e50975d652174fa61c4ed019fb55ccf8",
+      "capabilities": [
+        "postgres",
+        "s3",
+        "qdrant",
+        "opensearch"
+      ],
+      "review_note": "Reviewed published_corpus + native four-store fixtures and synthetic embedding/native SSE model HTTP; legacy identity, resource/cache disabled. Does not prove real OIDC or paid inference."
+    },
+    "tests/test_generation.py": {
+      "sha256": "c391a0074a640ce4da29f3e3d412aad9758cf846a0f9c819ab32265cc0d345ec",
+      "capabilities": [],
+      "review_note": "Reviewed fake providers/MockTransport with injected application services and evidence doubles; no external dependencies."
+    },
+    "tests/test_retrieval_organizer.py": {
+      "sha256": "bf4fe80669400e4ffcaaf841ecde7efe8870eed2f2f4c9ce7e3511c3b2cd5408",
+      "capabilities": [],
+      "review_note": "Reviewed pure evidence organizer models and overlap policy; no external services."
+    },
+    "tests/test_streaming_transport.py": {
+      "sha256": "e39756dc08ba048470aa7c6ca57bd474fd7c1d863e23070b193d46c3a38f4acd",
+      "capabilities": [],
+      "review_note": "Reviewed ASGI messages and managed threads with injected managers/providers; no external service calls."
+    },
+    "tests/test_native_generation_stream.py": {
+      "sha256": "43d5b922c711b5d4120e693750d88f09f6df82d32e744fdc07bd83e2016d57e2",
+      "capabilities": [],
+      "review_note": "Reviewed loopback blocking HTTP fixture and synthetic provider responses; no paid model endpoint or external service."
+    },
+    "tests/test_ci_workflow.py": {
+      "sha256": "e0e2be13d4e5d8290a90efeff1c76f7f4e2bae20cd9fd56cbf78d55725357951",
+      "capabilities": [],
+      "review_note": "Synthetic event/controller/static-quality/artifact contracts; subprocess and runtime clients mocked; no external services or paid requests."
+    },
+    "tests/test_ci_node.py": {
+      "sha256": "763b9519a7d421abb2a082cb8fa7bbd643b4ca0e6f52dbf0a941b05efd409057",
+      "capabilities": [],
+      "review_note": "Synthetic audited snapshots, fixed Node task/reporter/controller/owned-cleanup contracts. Any Node subprocess is a bounded local synthetic case; no dependency install, external services or paid requests."
+    },
+    "tests/test_ci_node_plan.py": {
+      "sha256": "00082c2b8a166d2576864e23b4f14f964836622286c72563fb7eb42a2f60b38b",
+      "capabilities": [],
+      "review_note": "Synthetic committed Git trees and fixed reviewed Node lane selection/hash contracts; no npm, services or application imports."
+    },
+    "tests/test_ci_node_workflow.py": {
+      "sha256": "257153a98127feba13502bffbd24bf862dac8d652df350ab5d32787fc1168f37",
+      "capabilities": [],
+      "review_note": "Mocked Node workflow dispatch, receipt identity/build/cleanup validation, docs-only audit and artifact projection; no install, services or paid requests."
+    },
+    "tests/test_browser_access.py": {
+      "sha256": "ac370d3a4e2777de4a2a9f8cd93373b45dfda77d2bf88e11294edb89862e5922",
+      "capabilities": [
+        "postgres"
+      ],
+      "review_note": "Reviewed isolated PostgreSQL schema/real grants plus imported local RSA/JWKS doubles from test_oidc_tokens. storage_enabled=false; no S3, remote IdP or model request."
+    },
+    "tests/test_oidc_tokens.py": {
+      "sha256": "e6e49f7e0ebe2aec400e3fd40452ee6eb4b550c602098e39830dbe65ff342c69",
+      "capabilities": [],
+      "review_note": "Reviewed local generated RSA keys, static JWKS and HTTP transport doubles; imported browser fixtures require no remote IdP or paid request."
+    },
+    "tests/test_configure_browser_client.py": {
+      "sha256": "4c915a7d3d66a92b76d8f259b2ebf6edcc6c3c4f9e4d4bfd51aa6905d29f33fa",
+      "capabilities": [],
+      "review_note": "Reviewed MockTransport-only exact browser/Swagger URL migration, preservation, PKCE policy and readback contracts. Removes only the approved legacy loopback API URL; no live Keycloak, external service or paid call."
+    },
+    "tests/test_release_backup.py": {
+      "sha256": "a9f93f99365e37ca5cae2102e0d6bf836b60aea91a9d9673dadfe7ea6244a4b4",
+      "capabilities": [],
+      "review_note": "Reviewed finite synthetic authenticated archive/continuity/restore-safety contracts. Docker/Compose/PG TCP waits/dependency resume are mocked; fixed S3 code executes only with FakeS3 and an owned temporary runtime (fake chown on non-Windows). Crypto and filesystem/OS private-directory checks use synthetic owned lesson28 sandboxes; Windows DACL applies only to those new directories. No live service, data restore, deployment, model or paid request. Dynamic compile/exec remains an explicit manual finite-plan boundary."
+    },
+    "tests/test_release_rollback.py": {
+      "sha256": "f089be10543afd9d6b221d7d061e8e4c99a40b48222c2a79319836a527deece7",
+      "capabilities": [],
+      "review_note": "Reviewed finite image-rollout safety contracts with synthetic owner/plan/image metadata. Docker command/compose/image inventory, deployments and readiness are mocked; HTTP Session uses in-memory responses. Disk-failure cases write only owned lesson28 sandbox files. No real image mutation, migration, service, network, model request or rollback."
+    },
+    "tests/test_release_lab_validation.py": {
+      "sha256": "9fca8a71cf262032d834a66e42030daf9051e95a4a6d0883e185ac920988bf1f",
+      "capabilities": [],
+      "review_note": "Reviewed finite lab-proof contracts. The fixed service program is compiled; only its reviewed Redis slice executes with ReadOnlyRedis injected and seed=false. Production RedisAnswerStorage.check/get receives that fake client, verifies cold misses and wrong-auth rejection, and performs no cache/body/pointer/lock/model writes. Docker, identity, API, topology, observability and seed/verify probes are mocked; credentials/receipts are synthetic in pytest temporary roots. Dynamic compile/exec requires explicit finite review; no live service or real recovery acceptance."
+    },
+    "tests/test_report_evidence.py": {
+      "sha256": "ac83c1705d91197d85a20f25a7435fd72df70ae4224416fe89589eee99bf76c3",
+      "capabilities": [],
+      "review_note": "Reviewed synthetic hash-pinned bytes, strict parsing, comparison and path/link boundary contracts in pytest-owned temporary roots. The Windows-only mklink junction command targets only that temporary root; no project history, service, model or paid request."
+    },
+    "tests/test_project_ledger_export.py": {
+      "sha256": "ad231c78e7b0dbe4b71f516be43a912e6a628f47c4e4978c11947cccbbb5afa8",
+      "capabilities": [],
+      "review_note": "Reviewed synthetic ledger rows and FakeConnection/injected connect functions only. Temporary dotenv/output paths are owned by pytest; every read_snapshot/export_snapshot call injects a fake or rejecting connect function. No real project dotenv, PostgreSQL, application service or model request."
+    },
+    "tests/test_report_quality.py": {
+      "sha256": "b16ba7dc03a03a8856f73eacd5749f7ab644d3c66b25ef14d540a28c6f74595b",
+      "capabilities": [
+        "local_evidence"
+      ],
+      "review_note": "Reviewed offline immutable local historical evaluation evidence. The default file and historical nodes require ignored data/evaluation files absent from cloud source snapshots; local_evidence intentionally has no cloud lane and fails closed unless an exact synthetic node override is selected. No experiment, model or service rerun; never skip to claim a cloud pass."
+    },
+    "tests/test_report_performance.py": {
+      "sha256": "2cc96fb6dbf180fb987dc5c26959cbaf96f4ee6aa83c8de284f0c2de97fa08ef",
+      "capabilities": [
+        "local_evidence"
+      ],
+      "review_note": "Reviewed offline immutable local lesson24 history. The default file and pinned-fixture nodes require ignored data/lesson24 files absent from cloud source snapshots; local_evidence intentionally has no cloud lane and fails closed unless an exact synthetic node override is selected. No load, experiment, model or service rerun; never skip to claim a cloud pass."
+    },
+    "tests/test_project_report_renderer.py": {
+      "sha256": "dd091f55192a4fb50b4dc2e6f3f0c2361184ecda86e106b11cb774c2b3c292da",
+      "capabilities": [],
+      "review_note": "Reviewed deterministic presentation of in-memory aggregate facts with missing-value, integer money, escaping and private-field exclusion checks. No history reads, services, provider requests or artifact publication."
+    },
+    "tests/test_project_report_build.py": {
+      "sha256": "cfb1a8ef2e9a2d48ada7f3b3c84ed3adc7478063255148b34516d23b9f631b4c",
+      "capabilities": [],
+      "review_note": "Reviewed in-memory synthetic ledger and pointer contracts plus a pytest-owned temporary evidence tree. The report build integration case injects make_facts/render_report; no real dotenv, ledger, history, model or service call."
+    },
+    "tests/test_local_start.py": {
+      "sha256": "4a5b2b2fe551a0a436f992daa91948700e5dd4acf47c0abf1add3338b985cb89",
+      "capabilities": [],
+      "review_note": "Reviewed synthetic startup boundary tests. Docker, process inventory, command execution, HTTP probes, dependency checks and spawning are mocked. Complete-start/check-only tests build empty temporary fixture files, never read developer .env or require Windows/Docker/Node. No live service, browser, identity mutation or model call."
+    }
+  },
+  "nodes": {
+    "tests/test_stream_answer_e2e.py::test_real_stack_exposes_unverified_draft_but_final_waits_for_both_checks[current-350]": {
+      "sha256": "7d57598ee691c95ec70e0c5be1016d58e50975d652174fa61c4ed019fb55ccf8",
+      "capabilities": [
+        "postgres",
+        "s3",
+        "qdrant",
+        "opensearch"
+      ],
+      "review_note": "Reviewed published_corpus + native four-store fixtures and synthetic embedding/native SSE model HTTP; legacy identity, resource/cache disabled. Does not prove real OIDC or paid inference. Exact default parameter ID current-350 is source-reviewed; runner must confirm collection before execution."
+    },
+    "tests/test_report_performance.py::test_success_subset_does_not_hide_failure_denominator_or_missing_timing": {
+      "sha256": "2cc96fb6dbf180fb987dc5c26959cbaf96f4ee6aa83c8de284f0c2de97fa08ef",
+      "capabilities": [],
+      "review_note": "Reviewed exact synthetic algorithm contract using only biased_window and in-memory VerifiedEvidence; no pinned fixture or local history reads. Calls the real performance _window parser; no network timing, benchmark or model request."
+    },
+    "tests/test_report_performance.py::test_rejects_unmatched_reported_latency": {
+      "sha256": "2cc96fb6dbf180fb987dc5c26959cbaf96f4ee6aa83c8de284f0c2de97fa08ef",
+      "capabilities": [],
+      "review_note": "Reviewed exact synthetic algorithm contract using only biased_window and in-memory VerifiedEvidence; no pinned fixture or local history reads. Calls the real performance _window parser; no network timing, benchmark or model request."
+    },
+    "tests/test_report_performance.py::test_rejects_duplicate_raw_sample_indices": {
+      "sha256": "2cc96fb6dbf180fb987dc5c26959cbaf96f4ee6aa83c8de284f0c2de97fa08ef",
+      "capabilities": [],
+      "review_note": "Reviewed exact synthetic algorithm contract using only biased_window and in-memory VerifiedEvidence; no pinned fixture or local history reads. Calls the real performance _window parser; no network timing, benchmark or model request."
+    },
+    "tests/test_report_performance.py::test_rejects_outcome_denominator_that_excludes_failure": {
+      "sha256": "2cc96fb6dbf180fb987dc5c26959cbaf96f4ee6aa83c8de284f0c2de97fa08ef",
+      "capabilities": [],
+      "review_note": "Reviewed exact synthetic algorithm contract using only biased_window and in-memory VerifiedEvidence; no pinned fixture or local history reads. Calls the real performance _window parser; no network timing, benchmark or model request."
+    },
+    "tests/test_report_performance.py::test_rejects_asgi_fabricated_network_timing": {
+      "sha256": "2cc96fb6dbf180fb987dc5c26959cbaf96f4ee6aa83c8de284f0c2de97fa08ef",
+      "capabilities": [],
+      "review_note": "Reviewed exact synthetic algorithm contract using only biased_window and in-memory VerifiedEvidence; no pinned fixture or local history reads. Calls the real performance _window parser; no network timing, benchmark or model request."
+    },
+    "tests/test_report_quality.py::test_synthetic_metric_contract_keeps_positive_gold_failure_in_denominator": {
+      "sha256": "b16ba7dc03a03a8856f73eacd5749f7ab644d3c66b25ef14d540a28c6f74595b",
+      "capabilities": [],
+      "review_note": "Reviewed exact synthetic metric contract using in-memory positive-gold success/failure and no-gold N/A rows. Calls the real _Quality.aggregate algorithm and verifies denominator/zero semantics; no evidence fixture, history read, model or service request."
+    },
+    "tests/test_report_quality.py::test_synthetic_metric_contract_rejects_failure_replaced_with_na": {
+      "sha256": "b16ba7dc03a03a8856f73eacd5749f7ab644d3c66b25ef14d540a28c6f74595b",
+      "capabilities": [],
+      "review_note": "Reviewed exact synthetic metric contract using in-memory positive-gold success/failure and no-gold N/A rows. Calls the real _Quality.aggregate algorithm and verifies denominator/zero semantics; no evidence fixture, history read, model or service request."
+    },
+    "tests/test_report_quality.py::test_synthetic_metric_contract_rejects_reported_denominator_dropping_failure": {
+      "sha256": "b16ba7dc03a03a8856f73eacd5749f7ab644d3c66b25ef14d540a28c6f74595b",
+      "capabilities": [],
+      "review_note": "Reviewed exact synthetic metric contract using in-memory positive-gold success/failure and no-gold N/A rows. Calls the real _Quality.aggregate algorithm and verifies denominator/zero semantics; no evidence fixture, history read, model or service request."
+    },
+    "tests/test_report_performance.py::test_measurement_context_projects_environment_and_exact_text_line_sources": {
+      "sha256": "2cc96fb6dbf180fb987dc5c26959cbaf96f4ee6aa83c8de284f0c2de97fa08ef",
+      "capabilities": [
+        "local_evidence"
+      ],
+      "review_note": "Reviewed offline measurement context projection over the real pinned fixture plus three existing immutable lesson24 environment/Markdown evidence files. Requires ignored local data absent from cloud source snapshots; local_evidence deliberately has no cloud lane and fails closed. No service, benchmark or model rerun; never skip to claim a cloud pass."
+    }
+  }
+}

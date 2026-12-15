@@ -1,0 +1,199 @@
+{
+  "assignments": {
+    "dev-backup-01": {
+      "group_id": "backup",
+      "split": "dev"
+    },
+    "dev-backup-02": {
+      "group_id": "backup",
+      "split": "dev"
+    },
+    "dev-backup-03": {
+      "group_id": "backup",
+      "split": "dev"
+    },
+    "dev-backup-04": {
+      "group_id": "backup",
+      "split": "dev"
+    },
+    "dev-key_rotation-01": {
+      "group_id": "key_rotation",
+      "split": "dev"
+    },
+    "dev-key_rotation-02": {
+      "group_id": "key_rotation",
+      "split": "dev"
+    },
+    "dev-key_rotation-03": {
+      "group_id": "key_rotation",
+      "split": "dev"
+    },
+    "dev-key_rotation-04": {
+      "group_id": "key_rotation",
+      "split": "dev"
+    },
+    "dev-leave-01": {
+      "group_id": "leave",
+      "split": "dev"
+    },
+    "dev-leave-02": {
+      "group_id": "leave",
+      "split": "dev"
+    },
+    "dev-leave-03": {
+      "group_id": "leave",
+      "split": "dev"
+    },
+    "dev-leave-04": {
+      "group_id": "leave",
+      "split": "dev"
+    },
+    "dev-meeting_conflict-01": {
+      "group_id": "meeting_conflict",
+      "split": "dev"
+    },
+    "dev-meeting_conflict-02": {
+      "group_id": "meeting_conflict",
+      "split": "dev"
+    },
+    "dev-meeting_conflict-03": {
+      "group_id": "meeting_conflict",
+      "split": "dev"
+    },
+    "dev-meeting_conflict-04": {
+      "group_id": "meeting_conflict",
+      "split": "dev"
+    },
+    "dev-rate_limit-01": {
+      "group_id": "rate_limit",
+      "split": "dev"
+    },
+    "dev-rate_limit-02": {
+      "group_id": "rate_limit",
+      "split": "dev"
+    },
+    "dev-rate_limit-03": {
+      "group_id": "rate_limit",
+      "split": "dev"
+    },
+    "dev-rate_limit-04": {
+      "group_id": "rate_limit",
+      "split": "dev"
+    },
+    "dev-support-01": {
+      "group_id": "support",
+      "split": "dev"
+    },
+    "dev-support-02": {
+      "group_id": "support",
+      "split": "dev"
+    },
+    "dev-support-03": {
+      "group_id": "support",
+      "split": "dev"
+    },
+    "dev-support-04": {
+      "group_id": "support",
+      "split": "dev"
+    },
+    "dev-tenant_scope-01": {
+      "group_id": "tenant_scope",
+      "split": "dev"
+    },
+    "dev-tenant_scope-02": {
+      "group_id": "tenant_scope",
+      "split": "dev"
+    },
+    "dev-tenant_scope-03": {
+      "group_id": "tenant_scope",
+      "split": "dev"
+    },
+    "dev-tenant_scope-04": {
+      "group_id": "tenant_scope",
+      "split": "dev"
+    },
+    "dev-travel-01": {
+      "group_id": "travel",
+      "split": "dev"
+    },
+    "dev-travel-02": {
+      "group_id": "travel",
+      "split": "dev"
+    },
+    "dev-travel-03": {
+      "group_id": "travel",
+      "split": "dev"
+    },
+    "dev-travel-04": {
+      "group_id": "travel",
+      "split": "dev"
+    },
+    "holdout-export_conflict-01": {
+      "group_id": "export_conflict",
+      "split": "holdout"
+    },
+    "holdout-export_conflict-02": {
+      "group_id": "export_conflict",
+      "split": "holdout"
+    },
+    "holdout-export_conflict-03": {
+      "group_id": "export_conflict",
+      "split": "holdout"
+    },
+    "holdout-export_conflict-04": {
+      "group_id": "export_conflict",
+      "split": "holdout"
+    },
+    "holdout-finance_scope-01": {
+      "group_id": "finance_scope",
+      "split": "holdout"
+    },
+    "holdout-finance_scope-02": {
+      "group_id": "finance_scope",
+      "split": "holdout"
+    },
+    "holdout-finance_scope-03": {
+      "group_id": "finance_scope",
+      "split": "holdout"
+    },
+    "holdout-finance_scope-04": {
+      "group_id": "finance_scope",
+      "split": "holdout"
+    },
+    "holdout-idempotency-01": {
+      "group_id": "idempotency",
+      "split": "holdout"
+    },
+    "holdout-idempotency-02": {
+      "group_id": "idempotency",
+      "split": "holdout"
+    },
+    "holdout-idempotency-03": {
+      "group_id": "idempotency",
+      "split": "holdout"
+    },
+    "holdout-idempotency-04": {
+      "group_id": "idempotency",
+      "split": "holdout"
+    },
+    "holdout-incident-01": {
+      "group_id": "incident",
+      "split": "holdout"
+    },
+    "holdout-incident-02": {
+      "group_id": "incident",
+      "split": "holdout"
+    },
+    "holdout-incident-03": {
+      "group_id": "incident",
+      "split": "holdout"
+    },
+    "holdout-incident-04": {
+      "group_id": "incident",
+      "split": "holdout"
+    }
+  },
+  "dataset_id": "docmind-enterprise-fictional",
+  "release": "1.0.0",
+  "schema_version": "split-lock-v1"
+}

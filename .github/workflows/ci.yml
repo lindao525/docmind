@@ -1,0 +1,84 @@
+name: Bounded affected CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Reviewed finite bootstrap or affected selection
+        type: choice
+        options: [auto, bootstrap, affected]
+        default: auto
+      base:
+        description: Exact 40-character base commit SHA for auto/affected dispatch
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bounded-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  affected:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      UV_CACHE_DIR: ${{ github.workspace }}/data/lesson26/uv-cache
+      UV_PYTHON_INSTALL_DIR: ${{ github.workspace }}/data/lesson26/python
+      TMPDIR: ${{ github.workspace }}/data/lesson26/tmp
+      NPM_CONFIG_CACHE: ${{ github.workspace }}/data/lesson28/npm-cache
+      NPM_CONFIG_USERCONFIG: ${{ github.workspace }}/data/lesson28/npmrc
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out exact event head
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare run directories
+        run: mkdir -p "$TMPDIR" "$UV_CACHE_DIR" "$UV_PYTHON_INSTALL_DIR" "$NPM_CONFIG_CACHE"
+      - name: Install fixed Node without dependency cache
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24.16.0'
+          check-latest: false
+          package-manager-cache: false
+      - name: Install and verify fixed npm
+        timeout-minutes: 2
+        run: |
+          npm install --global --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ npm@11.13.0
+          test "$(node --version)" = "v24.16.0"
+          test "$(npm --version)" = "11.13.0"
+      - name: Install fixed uv and Python
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.12.3'
+          python-version: '3.11.15'
+          enable-cache: false
+      - name: Synchronize locked dependencies
+        run: uv sync --locked
+      - name: Audit, select and execute finite lanes
+        timeout-minutes: 12
+        run: .venv/bin/python -m scripts.ci_workflow execute
+      - name: Remove this run's owned services
+        if: always()
+        run: .venv/bin/python -m scripts.ci_workflow cleanup
+      - name: Verify receipts and collect safe evidence
+        if: always()
+        run: .venv/bin/python -m scripts.ci_workflow artifacts
+      - name: Upload only curated evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: bounded-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/lesson26/workflow/artifacts/
+          if-no-files-found: error
+          retention-days: 1
+          include-hidden-files: false

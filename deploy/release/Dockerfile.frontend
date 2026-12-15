@@ -1,0 +1,28 @@
+FROM node:24.16.0-bookworm-slim@sha256:2c87ef9bd3c6a3bd4b472b4bec2ce9d16354b0c574f736c476489d09f560a203 AS build
+WORKDIR /opt/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN test "$(node --version)" = "v24.16.0" \
+    && test "$(npm --version)" = "11.13.0" \
+    && npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+COPY frontend/ ./
+# Browser identity configuration is generated at container startup, so one
+# immutable frontend image can be promoted between reviewed environments.
+RUN npm run build -- --outDir /opt/frontend-dist
+
+FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+ARG SOURCE_REVISION
+ARG SOURCE_URL
+LABEL org.opencontainers.image.title="DocMind same-origin web ingress" \
+      org.opencontainers.image.version="0.23.0" \
+      org.opencontainers.image.revision=$SOURCE_REVISION \
+      org.opencontainers.image.source=$SOURCE_URL
+USER root
+RUN test -n "$SOURCE_REVISION" && test -n "$SOURCE_URL" && mkdir -p /opt/docmind /run/docmind/tls \
+    && chown -R 10001:10001 /opt/docmind /run/docmind
+COPY --from=build /opt/frontend-dist/ /usr/share/nginx/html/
+COPY deploy/release/nginx.conf /opt/docmind/nginx.conf.template
+COPY deploy/release/frontend-entrypoint.sh /opt/docmind/frontend-entrypoint.sh
+USER 10001:10001
+EXPOSE 8443
+HEALTHCHECK --interval=10s --timeout=4s --start-period=10s --retries=6 CMD ["/bin/sh", "-c", "wget -q -O /dev/null http://127.0.0.1:8081/health/live"]
+ENTRYPOINT ["/bin/sh", "/opt/docmind/frontend-entrypoint.sh"]

@@ -1,0 +1,12 @@
+apiVersion: 1
+providers:
+  - name: DocMind
+    orgId: 1
+    folder: DocMind
+    type: file
+    disableDeletion: true
+    editable: false
+    # Values above 10 seconds use polling, including Docker Desktop Windows binds.
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards
